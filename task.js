@@ -51,19 +51,19 @@ function taskPage(p, idx) {
     (j>p.step?'disabled':'data-act="stage:'+p.id+':'+j+'"')+'><span class="stepno">'+(j<p.step?'✓':j+1)+'</span><span>'+s+'</span></button>').join('');
   const head=pageHead(t.en,p.name,t.name+' · 已完成 '+p.step+' / '+t.stages.length+' 个阶段',link('项目空间','projects','folder','btn secondary small'));
   const taskHead='<div class="task-title"><div><span class="sheet-code">TASK '+t.key+' / '+String(i+1).padStart(2,'0')+'</span><h2>'+t.stages[i]+'</h2></div>'+tag(archived?'已归档':'进行中','live')+'</div><p class="lead">'+t.aims[i]+'</p>';
-  const evidence='<section class="ledger paper-sheet"><div class="sheet-bar"><span>'+ic('book')+' 证据核查</span>'+btn('从手册引用','picksource','plus','btn secondary small')+'</div>'+
+  const evidence='<section class="ledger paper-sheet"><div class="sheet-bar"><span>'+ic('book')+' 证据核查</span></div>'+
     '<div class="sheet-pad"><p class="field-hint">找到支持当前判断的原文或实验记录，标明可以回查的位置。</p><div class="two">'+
     field('证据来源','source',r.source,'文献名或实验记录名')+field('定位信息','loc',r.loc,'第几页、哪张表或哪一行？')+'</div>'+
     field('原文摘记或实验观察（选填）','excerpt',r.excerpt,'摘录支持判断的句子，或记下原始观察。',true)+
-    '<label class="verify ledger-verify"><input type="checkbox" name="checked" '+(r.checked?'checked':'')+'><span>我已核对原始材料，确认这条证据支持当前判断及其适用条件。</span></label></div></section>';
+    '<label class="verify ledger-verify"><input type="checkbox" name="checked" '+(r.checked?'checked':'')+'><span>我已核对原始材料，确认这条证据支持当前判断及其适用条件。</span></label>'+btn('从手册引用','picksource','book','btn secondary small')+'</div></section>';
   const editor='<form id="taskForm" class="task-desk" data-id="'+p.id+'" data-idx="'+i+'">'+
     '<section class="writing paper-sheet"><div class="sheet-pad">'+taskHead+related+
     field('我的阶段产出','text',r.text,'请整理'+outputsByPath[p.path][i]+'。',true)+
     field('判断依据','reason',r.reason,'为什么这样判断？你排除了哪种解释？',true)+'</div></section>'+
     '<aside class="coach-console" id="taskCoach">'+coachingPanel(p,i,r)+'</aside>'+evidence+
-    '<section class="checkpoint paper-sheet" id="readiness">'+checkpointPanel(stageChecks(p,i,r))+'</section>'+
+    '<section class="checkpoint paper-sheet"><div id="readiness">'+checkpointPanel(stageChecks(p,i,r))+'</div>'+
     '<div class="task-submit"><div class="form-note">输入自动保存在本机。检查点按本地量规核对记录。</div><div id="reviewMsg" aria-live="polite"></div>'+
-    '<div class="actions"><button class="btn" type="submit">'+ic('shield')+'提交检查点</button>'+btn('保存草稿','draft','','btn secondary')+'</div></div></form>';
+    '<div class="actions"><button class="btn" type="submit">'+ic('shield')+'提交检查点</button>'+btn('保存草稿','draft','','btn secondary')+'</div></div></section></form>';
   const archive='<section class="paper-sheet archived-sheet"><div class="sheet-pad">'+taskHead+entry(r)+
     (finished(p)?link('查看成长档案','growth','chart','btn secondary small'):link('返回当前任务','project/'+p.id,'flag','btn secondary small'))+'</div></section>';
   const shortcuts=archived?'':'<div class="task-shortcuts" aria-label="任务卡快捷入口">'+btn('教练追问','focuscoach','chat','btn secondary small')+btn('证据核查','focusevidence','book','btn secondary small')+'</div>';

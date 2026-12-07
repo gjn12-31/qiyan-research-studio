@@ -11,7 +11,7 @@ const evidenceScenes = [
    text:'你在组会前拿到一组验证结果。同学认为可以直接写进结论，你会先做什么？',
    choices:['先核对数据是怎样划分的','直接用准确率支持泛化结论'],
    replies:['把数据处理的顺序翻出来。即使划分比例相同，拟合变换的时机也会影响结果。','单个数值还缺少实验条件。下一页给出了预处理记录，可以据此修正判断。']},
-  {title:'核对证据', sheet:'LOG / 02', label:'预处理记录', value:'01—02', unit:'', cap:'实验笔记 · 第 2 页',
+  {title:'核对证据', sheet:'LOG / 02', label:'预处理记录', value:'全量拟合 → 划分', unit:'', cap:'预处理顺序 · 实验笔记第 2 页',
    prompt:'哪一步让测试集信息进入了训练？',
    text:'实验日志先在全量样本上拟合标准化器，再划分训练集与测试集。请定位需要修改的一步。',
    choices:['仅用训练集拟合标准化器','只把随机种子换一个值'],
@@ -26,38 +26,45 @@ const evidenceScenes = [
 const coachingModes = [
   {en:'DEMONSTRATE',name:'看一次示范',note:'第一次接触任务时，先看教练如何拆解验证过程。',ask:'如何判断预处理过程有无泄漏？',reply:'先画出数据划分与拟合变换的先后顺序，然后圈出每一步实际读取的样本。',output:'画出流程图，标注训练集和测试集分别在哪一步出现。'},
   {en:'GUIDE',name:'沿线索验证',note:'熟悉步骤后，教练收起示范，只保留关键追问。',ask:'我已经检查了划分比例，还应看什么？',reply:'标准化参数是谁算出来的？你能找到对应代码或实验记录吗？',output:'写下自己的判断，附上能直接支持它的原始记录。'},
-  {en:'REVIEW',name:'独立后评审',note:'独立完成任务后，回到量规检查判断与证据。',ask:'我完成了验证，现在可以归档吗？',reply:'请指出你的主张、证据位置和适用条件，再写出一个可能推翻它的结果。',output:'提交核查后的阶段产出，保存判断依据与适用边界。'}
+  {en:'REVIEW',name:'独立后评审',note:'完成后，按量规自查。',ask:'我完成了验证，现在可以归档吗？',reply:'哪条证据支持主张？它在什么条件下失效？',output:'提交核查后的阶段产出，保存判断依据与适用边界。'}
 ];
 
-function starChart() {
-  let seed = 73;
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const dots = Array.from({length:104}, () => {
-    const x = (random()*680).toFixed(1), y = (random()*520).toFixed(1);
-    return '<circle cx="'+x+'" cy="'+y+'" r="'+(.45+random()*1.05).toFixed(1)+'" opacity="'+(.25+random()*.6).toFixed(2)+'"/>';
-  }).join('');
-  const ticks = Array.from({length:120}, (_,i) => '<path d="M350 44v'+(i%5===0?9:3)+'" transform="rotate('+i*3+' 350 260)"/>').join('');
-  return '<svg class="sky-map" aria-hidden="true" viewBox="0 0 680 520"><g fill="#ffe8b5">'+dots+'</g><g fill="none" stroke="#a99d75" opacity=".47">'+ticks+'<circle cx="350" cy="260" r="219" stroke-dasharray="1 6"/><path d="M22 260h636M350 10v495" stroke-dasharray="2 9"/></g></svg>';
-}
 function orbitalScene() {
-  return '<div class="observatory-art" role="img" aria-label="铜版望远镜、观测刻度与随指针移动的行星轨道">'+
-    '<div class="chart-layer">'+starChart()+'</div>'+
-    '<div class="solar-disc"></div><div class="orbit-layer"><i class="orbit o1"><b></b></i><i class="orbit o2"><b></b></i><i class="orbit o3"></i></div>'+
-    '<div class="scope-layer"><img class="scope-etch" src="telescope.webp" alt=""></div>'+
-    '<div class="front-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div></div>';
+  // Clip the original engraved instrument in its own 900 × 600 coordinate space.
+  const pieces = [
+    'M49 364Q54 356 63 361L93 348 96 344 129 331 130 327 148 321 153 314 167 309 168 302 259 265 263 258 277 253 278 249 289 245 289 241 305 234 305 230 488 156 492 150 504 146 506 150 688 72 692 66 699 65 702 58 712 55 716 49 748 34Q754 23 762 24Q777 12 789 18Q820 21 837 74Q852 122 831 144Q821 155 800 151L780 154 754 153 748 158 730 156 723 161 711 159 709 163 532 228 533 236 522 241 510 236 445 262 442 273 394 285 378 279 300 313 296 318 282 321 278 320 197 353 189 355 181 352 163 359 161 365 151 367 145 362 136 364 132 369 101 378 97 375 75 383 70 390Q60 401 53 386Q47 374 49 364Z',
+    'M220 248L268 224 273 220 279 216 283 217 296 211 302 209 326 199 329 194 342 191Q349 192 349 204L341 209 315 221 311 228 307 228 311 238 291 246 286 235 283 237 285 247 273 251 268 242 249 251 246 256 241 255 225 261Q218 260 220 248Z',
+    'M396 270L411 271 421 268 435 265 442 307 448 310 452 320 446 321 448 327 458 326 465 323Q476 319 475 339L467 347 456 344 450 346 454 349 493 353 493 364 484 367 501 391 566 516 577 539 574 548 581 562 575 569 590 572 590 579Q575 586 554 580L554 573 562 568 555 556 548 553 534 533 529 525 513 500 501 495 443 477 438 480 440 491 436 501 429 505 422 501 422 493 425 489 423 480 410 480 406 524 400 529 399 534 405 536 404 543 379 545 378 538 385 533 384 527 381 523 386 482 347 493 342 496 334 495 313 529 309 541 301 552 288 555 282 565 288 571 290 579Q274 586 254 580L252 576 264 568 267 557 263 552 269 535 279 519 347 390 351 377 359 365 352 363 353 352 389 347 383 341 386 333 396 331 401 322 404 318 388 321 383 318Z',
+    'M501 231L514 229Q507 301 448 314L441 314 438 298Q489 285 501 231Z'
+  ];
+  const gaps = [
+    'M396 396L390 466 343 482Z','M444 395L451 402 498 479 448 464 440 449Z',
+    'M417 397L421 396 421 450 415 456 410 456Z','M407 285L402 309 409 306Z'
+  ];
+  const contours=pieces.map(d=>'<path d="'+d+'"/>').join('');
+  return '<div class="observatory-art" role="img" aria-label="日光下的启研望远镜，镜面泛着玉绿色反光">'+
+    '<div class="chart-layer" aria-hidden="true"><div class="dial-ring"></div><div class="dial-cross"></div></div>'+
+    '<div class="orbit-layer" aria-hidden="true"><i class="orbit o1"><b></b></i><i class="orbit o2"><b></b></i></div>'+
+    '<div class="scope-layer"><svg class="day-scope" viewBox="0 0 900 600" aria-hidden="true"><defs>'+
+    '<clipPath id="instrument-cut">'+contours+'</clipPath><mask id="leg-gaps"><rect width="900" height="600" fill="white"/>'+gaps.map(d=>'<path fill="black" d="'+d+'"/>').join('')+'</mask>'+
+    '<linearGradient id="lens-light" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#173e37" stop-opacity=".7"/><stop offset=".55" stop-color="#16CF8C" stop-opacity=".46"/><stop offset="1" stop-color="#c9f1ed" stop-opacity=".72"/></linearGradient></defs>'+
+    '<g clip-path="url(#instrument-cut)" mask="url(#leg-gaps)"><image class="scope-etch" href="telescope.webp" width="900" height="600"/>'+
+    '<ellipse cx="797" cy="84" rx="25" ry="59" transform="rotate(-20 797 84)" fill="url(#lens-light)"/><path class="lens-flare" d="M783 49Q793 39 802 72" fill="none" stroke="#caffed" stroke-width="3.5" stroke-linecap="round"/></g></svg></div></div>';
 }
 function plateCard(p) {
   return '<button class="atlas-card '+p.key+'" data-act="new:'+p.key+'">'+
     '<span class="plate-title"><span>'+p.en+'</span>'+ic(p.icon)+'</span>'+
     '<span class="plate-art"><canvas data-art="'+p.key+'" aria-hidden="true"></canvas></span>'+
     '<span class="plate-info"><strong>'+p.name+'</strong><span>'+p.pitch+'</span></span>'+
-    '<span class="plate-foot"><span>'+p.stages.length+' 个阶段</span><span>启动项目 '+ic('plus')+'</span></span></button>';
+    '<span class="plate-foot"><span>'+p.stages.length+' 个阶段</span><span>启动项目 <span aria-hidden="true">↗</span></span></span></button>';
 }
 function chapterTitle(en,title,text='') {
   return '<div class="chapter-head"><span class="overline">'+en+'</span><h2>'+title+'</h2>'+(text?'<p>'+text+'</p>':'')+'</div>';
 }
 function home() {
-  const p=state.projects[0];
+  const p=state.projects.find(project=>!finished(project))||state.projects[0];
+  const archived=allRecords().filter(o=>o.r.done).sort((a,b)=>b.r.done.localeCompare(a.r.done)||b.i-a.i);
+  const recent=archived.slice(0,2).map(({p:project,i,r})=>'<a class="journal-entry" href="#project/'+project.id+'/'+i+'"><span><b>'+esc(pathOf(project).stages[i])+'</b><small>'+esc(project.name)+'</small></span><span>'+esc(r.loc)+' ↗</span></a>').join('');
   return '<div id="observatory"><section class="obs-hero" id="top">'+
     '<div class="hero-field"></div><div class="obs-wrap obs-hero-grid"><div class="obs-intro">'+
     '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 科研工作台</div>'+
@@ -76,23 +83,24 @@ function home() {
     '<div class="instrument-list">'+kit.map(([id,icon,title,desc],i)=>'<button data-act="'+id+'"><span class="instrument-icon">'+ic(icon)+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="instrument-open">'+ic('plus')+'</span></button>').join('')+'</div></div></section>'+
     '<section id="journal" class="obs-section journal"><div class="obs-wrap">'+chapterTitle('FIELD JOURNAL','把这次判断，留给下一次研究。')+
     '<div class="journal-grid"><div class="journal-card"><div class="journal-label">'+ic('flag')+' 当前项目</div>'+projectLine(p)+'</div>'+
-    '<div class="journal-card archive-card"><div class="journal-label">'+ic('book')+' 成长档案</div><h3>研究留下了什么？</h3><div class="journal-stats"><div><strong>'+allRecords().filter(o=>o.r.done).length+'</strong><span>份阶段记录</span></div><div><strong>'+state.sources.length+'</strong><span>条证据</span></div></div>'+link('查看我的成长档案','growth','chart','obs-btn ink')+'</div></div>'+
+    '<div class="journal-card archive-card"><div class="journal-label">'+ic('book')+' 成长档案</div><h3>已归档的阶段记录 <small>'+archived.length+'</small></h3>'+recent+link('查看我的成长档案','growth','','flat')+'</div></div>'+
     '<button class="back-top" data-jump="top">回到观测台顶部 ↑</button></div></section></div>';
 }
 
 function mountObservatory(root) {
   const controller = new AbortController(), signal = controller.signal;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const hero = root.querySelector('.obs-hero'), motion = root.querySelector('#motionToggle');
-  let paused = reduced.matches, frame = 0, readFrame = 0, scene = 0;
+  let paused = motionPaused(), frame = 0, readFrame = 0, scene = 0;
   const replies = new Map();
   let targetX=0,targetY=0,x=0,y=0;
   function setMotion() {
+    paused=motionPaused();
     root.classList.toggle('still',paused);
-    motion.textContent=paused?'开启动效':'暂停动效';
+    motion.textContent=motionQuery.matches?'已随系统减少动效':paused?'开启动效':'暂停动效';
+    motion.disabled=motionQuery.matches;
     motion.setAttribute('aria-pressed',String(paused));
-    if (paused) { cancelAnimationFrame(frame); frame=0; x=y=targetX=targetY=0; hero.style.setProperty('--mx','0');hero.style.setProperty('--my','0'); resetCard(); }
+    if (paused) { cancelAnimationFrame(frame); frame=0; x=y=targetX=targetY=0; hero.style.setProperty('--mx','0');hero.style.setProperty('--my','0'); }
   }
   function paint() {
     x+=(targetX-x)*.13;y+=(targetY-y)*.13;
@@ -102,21 +110,10 @@ function mountObservatory(root) {
   function aim(a,b) { if(paused||!fine.matches)return;targetX=a;targetY=b;if(!frame)frame=requestAnimationFrame(paint); }
   hero.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const b=hero.getBoundingClientRect();aim((e.clientX-b.left)/b.width*2-1,(e.clientY-b.top)/b.height*2-1);},{signal});
   hero.addEventListener('pointerleave',()=>aim(0,0),{signal});
-  let activeCard;
-  function resetCard(){if(!activeCard)return;activeCard.removeAttribute('style');activeCard=null;}
-  for(const c of root.querySelectorAll('.atlas-card')){
-    c.addEventListener('pointermove',e=>{
-      if(paused||!fine.matches||e.pointerType==='touch')return;
-      activeCard=c;const b=c.getBoundingClientRect(),dx=(e.clientX-b.left)/b.width,dy=(e.clientY-b.top)/b.height;
-      c.style.setProperty('--rx',((.5-dy)*8).toFixed(2)+'deg');c.style.setProperty('--ry',((dx-.5)*10).toFixed(2)+'deg');
-      c.style.setProperty('--gx',Math.round(dx*100)+'%');c.style.setProperty('--gy',Math.round(dy*100)+'%');
-    },{signal});
-    c.addEventListener('pointerleave',resetCard,{signal});
-  }
   function displayScene() {
     const s=evidenceScenes[scene], choice=replies.get(scene);
     root.querySelectorAll('[data-scene]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===scene)));
-    root.querySelector('#experiment').innerHTML='<div class="sheet-head"><span>'+s.label+'</span><span>'+s.sheet+'</span></div><div class="readout"><strong>'+s.value+'<small>'+s.unit+'</small></strong><span>'+s.cap+'</span></div>'+
+    root.querySelector('#experiment').innerHTML='<div class="sheet-head"><span>'+s.label+'</span><span>'+s.sheet+'</span></div><div class="readout step-'+scene+'"><strong>'+s.value+'<small>'+s.unit+'</small></strong><span>'+s.cap+'</span></div>'+
       '<div class="sheet-body"><small>教学示例</small><h3>'+s.prompt+'</h3><p>'+s.text+'</p><div class="choices">'+s.choices.map((c,i)=>'<button data-choice="'+i+'" aria-pressed="'+(i===choice)+'">'+c+'</button>').join('')+'</div>'+
       '<div class="scene-feedback" aria-live="polite">'+(choice===undefined?'':'<p>'+s.replies[choice]+'</p>'+(scene<2?'<button data-next>继续核查</button>':btn('进入迁移练习','transfer','compass','flat')))+'</div></div>';
   }
@@ -127,14 +124,14 @@ function mountObservatory(root) {
   }
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.id==='motionToggle'){paused=!paused;setMotion();}
+    if(b.id==='motionToggle'){toggleMotion();}
     else if(b.dataset.jump){root.querySelector('#'+b.dataset.jump)?.scrollIntoView({behavior:paused?'instant':'smooth',block:'start'});}
     else if(b.hasAttribute('data-scene')){scene=Number(b.dataset.scene);displayScene();}
     else if(b.hasAttribute('data-choice')){replies.set(scene,Number(b.dataset.choice));displayScene();root.querySelector('[data-choice="'+replies.get(scene)+'"]').focus({preventScroll:true});}
     else if(b.hasAttribute('data-next')){scene++;displayScene();root.querySelector('[data-scene="'+scene+'"]').focus({preventScroll:true});}
     else if(b.hasAttribute('data-mode'))displayMode(Number(b.dataset.mode));
   },{signal});
-  reduced.addEventListener('change',()=>{paused=reduced.matches;setMotion();},{signal});
+  document.addEventListener('qiyan-motion-change',setMotion,{signal});
   const nav=root.querySelector('.chapter-nav'), navItems=Array.from(nav.querySelectorAll('button'));
   const chapterElements=observatoryChapters.map(([id])=>root.querySelector('#'+id));
   function updateRead(){
