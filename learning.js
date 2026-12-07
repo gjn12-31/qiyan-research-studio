@@ -162,3 +162,37 @@ function contributionSummary(c){
   if(c?.mode==='assisted')return 'AI 建议　'+(c.claim||'尚未记录')+'\n我的处理　'+(c.decision||'待决定');
   return '';
 }
+
+function personalStages(){
+  return allRecords().filter(({p,i,r})=>r.done&&!(p.id==='demo'&&i<2));
+}
+function evidenceCounts(){
+  const counts=[0,0,0,0,0,0];
+  for(const {p,i,r} of personalStages()){
+    const key=stageTraining[p.path][i][0];
+    counts[{frame:0,verify:2,argue:3,adapt:2}[key]]++;
+    if((p.path==='A'&&[1,2].includes(i))||(p.path==='C'&&i===0))counts[1]++;
+    if(r.collab?.mode==='assisted'&&contributionCheck(r.collab))counts[5]++;
+  }
+  for(const r of state.learningRecords||[]){counts[{frame:0,verify:2,argue:3,adapt:2}[r.key]]++;counts[5]++;}
+  for(const item of state.practice){
+    if(item.station==='budget')counts[4]++;
+    if(item.station==='screen')counts[1]++;
+  }
+  return counts;
+}
+function attemptDetails(record){
+  const c=learningCases[record.key],changed=transferCases[record.key];
+  const lines=[['原始材料',record.source+'\n'+c.material],['我最初的判断',record.prediction],['AI 建议 · '+record.model,record.reply],['我的处置 · '+record.decision,record.proof],['改变的条件',changed[1]],['我的独立回答',record.independent]];
+  return '<details class="record learn-record"><summary>'+esc(c.title)+' · '+esc(record.date)+'</summary>'+lines.map(([label,body])=>'<h4>'+esc(label)+'</h4><p>'+esc(body)+'</p>').join('')+'</details>';
+}
+function growthEvidence(){
+  const records=state.learningRecords||[],stages=personalStages();
+  return '<section class="panel capability-archive"><div class="section-title"><h2>我的能力练习证据</h2></div><p class="form-note">展开一项能力，对照原判断、AI 建议与换条件后的独立回答。计数反映留下的记录数量。</p>'+
+    Object.entries(abilities).map(([key,a])=>{
+      const exercises=records.filter(r=>r.key===key),projects=stages.filter(({p,i})=>stageTraining[p.path][i][0]===key);
+      return '<details class="ability-log"><summary>'+ic(a.icon)+' '+a.name+' <small>'+exercises.length+' 轮练习 · '+projects.length+' 条项目记录</small></summary>'+
+        exercises.map(attemptDetails).join('')+projects.map(({p,i})=>link(p.name+' · '+pathOf(p).stages[i],'project/'+p.id+'/'+i,'book','flat')).join('')+
+        (!exercises.length&&!projects.length?'<p class="muted">完成一次能力练习，或在项目中提交相关阶段，即可回看证据。</p>':'')+link('进入练习','learn/'+key,'','flat')+'</details>';
+    }).join('')+'</section>';
+}
