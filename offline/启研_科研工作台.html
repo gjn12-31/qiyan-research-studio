@@ -402,6 +402,7 @@ html:not(.quiet-motion) .film-playing .archive-stamp{animation:stamp-record 2s e
 
 </style><style>
 .ability-section{padding:clamp(36px,5.5vw,80px) 0;background:linear-gradient(120deg,#edf5f0,#f8faf6);border-block:1px solid #d4e1d7}.ability-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 10px}.ability-grid button{display:flex;align-items:center;gap:10px;padding:15px;border:1px solid #c1d5c9;border-radius:12px;text-align:left;color:#315a46;background:#fafdf9}.ability-grid button[aria-pressed=true]{background:#245c46;color:#fff;border-color:#245c46}.ability-grid .ic{width:20px;flex-shrink:0}.ability-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ability-details small{font-weight:620;color:#377055}.ability-details p{margin-top:4px;line-height:1.65}.ability-details>div+div{border-left:1px solid #cfdfd2;padding-left:16px}#abilityPreview{background:#fdfffb;border:1px solid #c1d5c9;border-radius:14px;padding:20px;box-shadow:0 10px 22px -20px #2c543b}#abilityPreview .btn{margin-top:14px}@media(max-width:700px){.ability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ability-grid button{padding:11px;gap:6px;font-size:14px}.ability-details{grid-template-columns:1fr;gap:9px}.ability-details>div+div{border-left:0;padding-left:0}.ability-details p{margin:0}}
+.learn-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:17px;align-items:start}.learn-source{background:linear-gradient(135deg,#203e35,#295841);color:#f7fff9}.learn-source .overline{color:#b7e5c9}.learn-source h2,.learn-work h2{font-size:22px;line-height:1.42;margin:0 0 8px}.learn-source pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#daf0de;line-height:1.8;font:15px/1.8 var(--mono);margin:15px 0 0}.learn-work p{color:var(--body);line-height:1.7}.learn-work .field{margin:15px 0}.learn-work blockquote{background:#eef5ef;border-left:3px solid #86b397;margin:12px 0 18px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere}.learn-status:not(:empty){margin-top:10px}.learn-page textarea{width:100%}@media(max-width:720px){.learn-layout{grid-template-columns:1fr}}
 
 </style></head>
 <body><header id="head"></header><main id="app"></main><footer class="colophon"><div class="obs-wrap">
@@ -913,7 +914,7 @@ const abilities={
 };
 function abilityDetail(key){
   const a=abilities[key];
-  return '<div class="ability-details">'+[['交给 AI',a.request],['我来判断',a.own],['留下的证据',a.artifact]].map(([label,text])=>'<div><small>'+label+'</small><p>'+text+'</p></div>').join('')+'</div>'+link('练习这项能力','home/'+a.module,'','btn');
+  return '<div class="ability-details">'+[['交给 AI',a.request],['我来判断',a.own],['留下的证据',a.artifact]].map(([label,text])=>'<div><small>'+label+'</small><p>'+text+'</p></div>').join('')+'</div>'+link('练习这项能力','learn/'+key,'','btn');
 }
 function abilitySection(){
   const key=Object.hasOwn(abilities,state.ability)?state.ability:'verify';
@@ -924,6 +925,41 @@ document.addEventListener('click',event=>{
   state.ability=button.dataset.ability;save();
   document.querySelectorAll('[data-ability]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   document.getElementById('abilityPreview').innerHTML=abilityDetail(state.ability);
+});
+
+const learningCases={
+  frame:{course:'数据结构课 · 组会选题',title:'缓存真的让所有请求都更快吗？',source:'课程测量记录 A',material:'同一组 1000 次读取。热点重复时，启用缓存的中位延迟为 4 ms，关闭时为 11 ms。顺序读取和冷启动均未测量。',ask:'先界定一个你能用这组材料回答的问题。需要固定什么，改变什么？',suggestion:'可以研究缓存能否提高所有访问模式下的性能。用热点读取的中位数作为整体性能指标。',probe:'哪一种访问模式没有测过？怎样把“性能”改成可测量的指标？'},
+  verify:{course:'机器学习课 · 代码复现',title:'代码跑通了，验证分数可信吗？',source:'预处理脚本摘录 · 第 1–4 行',material:'1  X, y = load_course_data()\n2  X = StandardScaler().fit_transform(X)\n3  Xtr, Xte, ytr, yte = train_test_split(X, y)\n4  model.fit(Xtr, ytr)',ask:'预测哪一行会影响评估的独立性。即使程序没有报错，你会怎样检验？',suggestion:'第 4 行只在 Xtr 上训练，因此测试集没有进入训练。可以直接报告准确率。',probe:'第 2 行的均值和方差来自哪些样本？你会保留哪些条件做对照？'},
+  argue:{course:'论文写作 · 实验结论',title:'AI 的润色，悄悄扩大了哪句话？',source:'实验表 1 · 固定测试集，准确率',material:'方法 A：88.0%、89.0%、90.0%\n方法 B：89.0%、90.0%、91.0%\n三列为配对种子，均来自同一门课程，未做显著性检验。',ask:'先用一句话报告能从表中读出的发现，再写下一个不能确定的结论。',suggestion:'方法 B 显著提升了不同课程中的泛化能力，可以作为论文的主要贡献。',probe:'表格支持哪个范围的均值比较？“显著”和“不同课程”各需要什么材料？'},
+  adapt:{course:'算法课 · 边界测试',title:'换一种输入，还能直接二分吗？',source:'函数契约 · 查找阈值',material:'输入是按升序排列的数组，返回第一个 ≥ t 的下标；若不存在，返回数组长度。\n样例 a = [2, 4, 4, 9]，t = 4，期望下标 1。',ask:'如果二分在命中目标时立即返回，会在哪个样例失效？先手算一次。',suggestion:'一旦 mid 处等于 t 就可以停止，因为找到相同值的任意下标都满足契约。',probe:'同样是“找到”，返回 1 和 2 在这个函数的契约里有什么区别？'}
+};
+function learningKey(id){return Object.hasOwn(learningCases,id)?id:'verify';}
+function learningDraft(key){
+  state.learningDrafts??={};
+  return state.learningDrafts[key]??={prediction:'',revealed:false};
+}
+function learningPage(id){
+  const key=learningKey(id),item=learningCases[key],draft=learningDraft(key);
+  return '<div id="learnDesk" data-case="'+key+'" class="wrap page learn-page">'+pageHead(item.course,item.title,'本次练习 · '+abilities[key].name,link('换一项能力','home/abilities','compass','btn secondary small'))+
+    '<div class="learn-layout"><aside class="learn-source panel"><span class="overline">原始材料 · 教学案例</span><h2>'+item.source+'</h2><pre>'+esc(item.material)+'</pre></aside><section class="learn-work panel"><h2>先留下你的判断</h2><p>'+item.ask+'</p>'+
+    (draft.revealed?'<blockquote>'+esc(draft.prediction)+'</blockquote><h2 tabindex="-1" id="learnStep">对照 AI 建议</h2><p class="form-note">以下为离线教学样例，请根据原始材料判断。</p><blockquote>'+esc(item.suggestion)+'</blockquote><p>'+item.probe+'</p>':
+      field('我的预期与理由','prediction',draft.prediction,'先给出自己的判断，再打开建议。',true)+'<button class="btn" data-learn="reveal">记录判断，查看 AI 建议</button>')+
+    '<p role="status" class="learn-status"></p></section></div></div>';
+}
+function showLearnStep(){
+  render();const h=document.getElementById('learnStep');h?.focus();
+}
+document.addEventListener('input',event=>{
+  const desk=event.target.closest('#learnDesk');
+  if(desk&&event.target.name){learningDraft(desk.dataset.case)[event.target.name]=event.target.value;save();}
+});
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-learn]'),desk=button?.closest('#learnDesk');if(!desk)return;
+  const key=desk.dataset.case,draft=learningDraft(key),status=desk.querySelector('.learn-status');
+  if(button.dataset.learn==='reveal'){
+    if(!draft.prediction.trim()){status.textContent='先写下一项预期或一个不确定的地方。';desk.querySelector('[name=prediction]').focus();return;}
+    draft.revealed=true;save();showLearnStep();
+  }
 });
 
 'use strict';
@@ -1563,7 +1599,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!(f instanceof HTMLFo
  }});
 function startIdle(){clearTimeout(idleTimer);if(!$('#taskForm'))return;idleTimer=setTimeout(()=>{const f=$('#taskForm');if(!f||document.hidden||$('#modal').open)return;const msg=$('#reviewMsg');if(msg&&!msg.textContent)msg.innerHTML='<div class="note">还在斟酌这一步？可以先和教练确认要核对的第一项证据。'+btn('查看阶段追问','focuscoach','chat','flat')+'</div>'},100000)}
 let unmountHome,unmountModels;
-function render(){unmountModels?.();unmountHome?.();unmountHome=null;const [r,id,n]=route();const p=state.projects.find(x=>x.id===id);let page=r||'home',html;if(page==='project'&&!p)page='projects';if(page==='project')html=taskPage(p,n===undefined?undefined:Math.max(0,Number(n)||0));else if(page==='projects')html=projects();else if(page==='tools')html=toolsPage();else if(page==='growth')html=growth();else{page='home';html=home()}header(page==='project'?'projects':page);$('#app').innerHTML=html;document.title='启研 · '+(page==='project'?p.name:navItems.find(n=>n[0]===page)?.[1]);if(page==='home')unmountHome=mountObservatory($('#observatory'));if(page==='project'){
+function render(){unmountModels?.();unmountHome?.();unmountHome=null;const [r,id,n]=route();const p=state.projects.find(x=>x.id===id);let page=r||'home',html;if(page==='project'&&!p)page='projects';if(page==='project')html=taskPage(p,n===undefined?undefined:Math.max(0,Number(n)||0));else if(page==='projects')html=projects();else if(page==='learn')html=learningPage(id);else if(page==='tools')html=toolsPage();else if(page==='growth')html=growth();else{page='home';html=home()}header(page==='project'?'projects':page==='learn'?'home':page);$('#app').innerHTML=html;document.title='启研 · '+(page==='project'?p.name:page==='learn'?'AI 能力练习':navItems.find(n=>n[0]===page)?.[1]);if(page==='home')unmountHome=mountObservatory($('#observatory'));if(page==='project'){
  const strip=$('.milestone-strip'),active=$('.milestone-strip .active');
  if(active&&strip.scrollWidth>strip.clientWidth)strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-active.offsetWidth)/2;
 }drawArt();unmountModels=mountModels();startIdle()}
