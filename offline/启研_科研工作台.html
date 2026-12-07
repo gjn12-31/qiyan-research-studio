@@ -400,6 +400,9 @@ html:not(.quiet-motion) .film-playing .archive-stamp{animation:stamp-record 2s e
 }
 @media(max-width:520px){.welcome-copy h2 br{display:block}}
 
+</style><style>
+.ability-section{padding:clamp(36px,5.5vw,80px) 0;background:linear-gradient(120deg,#edf5f0,#f8faf6);border-block:1px solid #d4e1d7}.ability-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 10px}.ability-grid button{display:flex;align-items:center;gap:10px;padding:15px;border:1px solid #c1d5c9;border-radius:12px;text-align:left;color:#315a46;background:#fafdf9}.ability-grid button[aria-pressed=true]{background:#245c46;color:#fff;border-color:#245c46}.ability-grid .ic{width:20px;flex-shrink:0}.ability-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ability-details small{font-weight:620;color:#377055}.ability-details p{margin-top:4px;line-height:1.65}.ability-details>div+div{border-left:1px solid #cfdfd2;padding-left:16px}#abilityPreview{background:#fdfffb;border:1px solid #c1d5c9;border-radius:14px;padding:20px;box-shadow:0 10px 22px -20px #2c543b}#abilityPreview .btn{margin-top:14px}@media(max-width:700px){.ability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ability-grid button{padding:11px;gap:6px;font-size:14px}.ability-details{grid-template-columns:1fr;gap:9px}.ability-details>div+div{border-left:0;padding-left:0}.ability-details p{margin:0}}
+
 </style></head>
 <body><header id="head"></header><main id="app"></main><footer class="colophon"><div class="obs-wrap">
 <div class="colophon-main"><div class="colophon-brand"><a href="#home" aria-label="返回启研首页"><span class="foot-star" aria-hidden="true">✦</span><strong>启研</strong></a><p>陪计算机研究新生练习与 AI 协作、独立求证。</p><small>ResearchLaunch</small></div>
@@ -902,6 +905,29 @@ function mountStations(root, signal) {
 
 'use strict';
 
+const abilities={
+  frame:{name:'提出与界定问题',icon:'target',request:'请 AI 列出可比较的候选方向和各自的假设。',own:'选定研究对象、改变的条件和可观察的指标。',artifact:'一句别人也能据此设计实验的研究问题。',module:'focus'},
+  verify:{name:'理解原理与验证',icon:'layers',request:'请 AI 解释关键代码、预测边界输入，并提出可能的失败原因。',own:'先预测，再用最小例子、日志或对照实验核实解释。',artifact:'一组预期与实测对照，以及差异的原因。',module:'fault'},
+  argue:{name:'证据判断与表达',icon:'book',request:'请 AI 扮演审稿人，标出结论中最强的断言。',own:'回到原表、代码和原文，决定哪些措辞能保留。',artifact:'一条有出处、适用条件和限定语的主张。',module:'claim'},
+  adapt:{name:'迁移与独立应用',icon:'compass',request:'请 AI 给出一个改变约束的情境，暂时收起提示。',own:'独立预测原方法会在哪里失效，重新设计检验。',artifact:'原条件、新条件和修改理由的对照记录。',module:'repeat'}
+};
+function abilityDetail(key){
+  const a=abilities[key];
+  return '<div class="ability-details">'+[['交给 AI',a.request],['我来判断',a.own],['留下的证据',a.artifact]].map(([label,text])=>'<div><small>'+label+'</small><p>'+text+'</p></div>').join('')+'</div>'+link('练习这项能力','home/'+a.module,'','btn');
+}
+function abilitySection(){
+  const key=Object.hasOwn(abilities,state.ability)?state.ability:'verify';
+  return '<section class="ability-section" id="abilities"><div class="obs-wrap"><div class="chapter-head"><span class="overline">能力训练</span><h2>这次和 AI 合作，你想练会什么？</h2><p>选一项能力，看清 AI 的分工和自己要留下的学习证据。</p></div><div class="ability-grid">'+Object.entries(abilities).map(([k,a])=>'<button data-ability="'+k+'" aria-controls="abilityPreview" aria-pressed="'+(k===key)+'">'+ic(a.icon)+'<b>'+a.name+'</b></button>').join('')+'</div><div id="abilityPreview">'+abilityDetail(key)+'</div></div></section>';
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-ability]');if(!button)return;
+  state.ability=button.dataset.ability;save();
+  document.querySelectorAll('[data-ability]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  document.getElementById('abilityPreview').innerHTML=abilityDetail(state.ability);
+});
+
+'use strict';
+
 const galleryDescriptions={
   paths:'选择组会调研、论文复现或首次投稿，领取阶段任务。',
   focus:'把研究对象、比较条件和指标合成一个可检验的问题。',
@@ -1108,7 +1134,7 @@ function researchMap(){
 }
 function landingAtChapter(id,resume=false){
   const chapter=observatoryChapters.some(([key])=>key===id);
-  if(!chapter&&!['about','walkthrough','gallery','top'].includes(id))return false;
+  if(!chapter&&!['abilities','about','walkthrough','gallery','top'].includes(id))return false;
   const section=document.getElementById(id);
   if(!section)return false;
   if(chapter)exposeChapter(id);
@@ -1205,9 +1231,9 @@ function home(){
     '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 计算机研究新生</div>'+
     '<h1>和 AI 一起研究，<br>练出<em>自己的判断。</em></h1>'+
     '<p>从一段生成代码、一条论文建议开始。先写自己的预期，再用代码、数据或原文检验 AI，最后换个条件独立再做一次。</p>'+
-    '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
+    '<div class="hero-actions">'+link('选择要练的能力','home/abilities','compass','obs-btn bright')+btn('开启新项目','new:A','plus','obs-btn glass')+'</div></div>'+
     '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="about"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
-    welcomeDesk()+workflowTheater()+moduleGallery(chapterModules())+studyWindows()+'</div>';
+    abilitySection()+welcomeDesk()+workflowTheater()+moduleGallery(chapterModules())+studyWindows()+'</div>';
 }
 
 function mountObservatory(root) {
