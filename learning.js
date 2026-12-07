@@ -196,3 +196,20 @@ function growthEvidence(){
         (!exercises.length&&!projects.length?'<p class="muted">完成一次能力练习，或在项目中提交相关阶段，即可回看证据。</p>':'')+link('进入练习','learn/'+key,'','flat')+'</details>';
     }).join('')+'</section>';
 }
+
+function learningExport(){
+  const lines=[];
+  for(const record of state.learningRecords||[]){
+    const item=learningCases[record.key],changed=transferCases[record.key];
+    lines.push('\n## 能力练习 · '+abilities[record.key].name+' · '+record.date,item.title,
+      '原始材料　'+record.source,item.material,'初始判断　'+record.prediction,
+      '准备的提问　'+record.prompt,'建议来源　'+record.model,'AI 建议　'+record.reply,
+      '我的处置　'+record.decision,'核查依据　'+record.proof,'新的条件　'+changed[1],'独立回答　'+record.independent);
+  }
+  return lines;
+}
+function mentorLearning(){
+  const records=state.learningRecords||[];
+  if(!records.length)return '<p class="note">学生归档能力练习后，这里会显示一次具体的判断与迁移，供面谈时追问。</p>';
+  return '<h3 class="subhead">可用于追问的学习记录</h3>'+records.slice(0,3).map(r=>'<article class="record"><h4>'+esc(learningCases[r.key].title)+'</h4><p class="sub">'+esc(r.date)+' · '+esc(r.model)+'</p><p>最初判断　'+esc(r.prediction)+'</p><p>核查后'+esc(r.decision)+'　'+esc(r.proof)+'</p><p>换条件独立回答　'+esc(r.independent)+'</p><p class="note">面谈追问　'+esc(transferCases[r.key][2])+'</p></article>').join('');
+}
