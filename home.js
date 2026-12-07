@@ -114,9 +114,9 @@ function chapterModules() {
 function home(){
   return '<div id="observatory"><section class="obs-hero" id="top">'+
     '<div class="hero-field"></div><div class="obs-wrap obs-hero-grid"><div class="obs-intro">'+
-    '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 科研工作台</div>'+
-    '<h1>让研究，<br>从<em>好问题</em>开始。</h1>'+
-    '<p>为第一次组会、论文复现和投稿而设计。<br>选一条路径，写下判断，带着原始证据去汇报。</p>'+
+    '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 计算机研究新生</div>'+
+    '<h1>和 AI 一起研究，<br>练出<em>自己的判断。</em></h1>'+
+    '<p>从一段生成代码、一条论文建议开始。先写自己的预期，再用代码、数据或原文检验 AI，最后换个条件独立再做一次。</p>'+
     '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
     '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="about"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
     welcomeDesk()+workflowTheater()+moduleGallery(chapterModules())+studyWindows()+'</div>';

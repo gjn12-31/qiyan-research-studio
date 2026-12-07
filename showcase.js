@@ -15,9 +15,9 @@ const galleryDescriptions={
   journal:'回到当前项目，回看近期练习和归档的阶段产出。'
 };
 const welcomeAnswers=[
-  ['启研是什么？','给第一次做研究的你，一张可追溯的任务卡。','准备第一次组会、复现论文或投稿时，启研会把目标拆成阶段任务。写下你怎么判断，再把它连回原文、图表或实验记录。','看看怎样使用','walkthrough'],
-  ['从哪里开始？','先选这次要交付的成果。','要向组会报告，就选「第一次组会调研」。创建项目后，第一张任务卡会请你写下研究问题、判断依据以及可以核查的材料。','选择研究路径','paths'],
-  ['最后会留下什么？','一份可以回到原始材料的研究档案。','通过检查点后，阶段产出、判断理由和证据位置会一起进入成长档案。下次汇报时，你可以打开记录或导出作品集。','查看成长档案','growth']
+  ['启研是什么？','给计算机研究新生的 AI 协作训练台。','AI 可以解释算法、提出实验方案或批注论文。你负责提出可检验的问题、辨认建议中的假设，亲手验证，并在新条件下解释自己的选择。','看看怎样使用','walkthrough'],
+  ['从哪里开始？','选一个你想练习的研究决定。','要向组会报告，就选「第一次组会调研」。创建项目后，第一张任务卡会请你写下研究问题、判断依据以及可以核查的材料。','选择研究路径','paths'],
+  ['最后会留下什么？','一份能回看协作过程的学习档案。','通过检查点后，阶段产出、判断理由和证据位置会一起进入成长档案。下次汇报时，你可以打开记录或导出作品集。','查看成长档案','growth']
 ];
 function illustration(id,cls=''){
   const index=observatoryChapters.findIndex(row=>row[0]===id);
@@ -28,7 +28,7 @@ function welcomeReply(index){
   return '<h3>'+title+'</h3><p>'+copy+'</p><a href="#'+(target==='growth'?'growth':'home/'+target)+'">'+action+' <span aria-hidden="true">↗</span></a>';
 }
 function welcomeDesk(){
-  return '<section id="about" class="welcome-section"><div class="obs-wrap welcome-layout"><div class="welcome-copy"><span class="overline">关于启研</span><h2>第一次做研究，<br>从哪里开始？</h2><p>点一个你关心的问题。</p><div class="welcome-questions">'+welcomeAnswers.map(([q],i)=>'<button data-welcome="'+i+'" aria-pressed="'+(i===0)+'" aria-controls="welcomeReply">'+q+'</button>').join('')+'</div></div>'+
+  return '<section id="about" class="welcome-section"><div class="obs-wrap welcome-layout"><div class="welcome-copy"><span class="overline">关于启研</span><h2>AI 能帮到哪一步，<br>我该亲手做什么？</h2><p>点一个你关心的问题。</p><div class="welcome-questions">'+welcomeAnswers.map(([q],i)=>'<button data-welcome="'+i+'" aria-pressed="'+(i===0)+'" aria-controls="welcomeReply">'+q+'</button>').join('')+'</div></div>'+
     '<div class="welcome-tableau"><div aria-hidden="true" class="desk-ring"></div>'+illustration('budget','float-sand')+illustration('screen','float-pages')+
     '<div class="desk-conversation"><div class="desk-question" id="welcomeQuestion">'+welcomeAnswers[0][0]+'</div><div class="desk-answer" id="welcomeReply" aria-live="polite">'+welcomeReply(0)+'</div></div>'+illustration('coaching','desk-guide')+'</div></div></section>';
 }

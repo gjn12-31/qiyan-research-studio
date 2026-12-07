@@ -402,17 +402,17 @@ html:not(.quiet-motion) .film-playing .archive-stamp{animation:stamp-record 2s e
 
 </style></head>
 <body><header id="head"></header><main id="app"></main><footer class="colophon"><div class="obs-wrap">
-<div class="colophon-main"><div class="colophon-brand"><a href="#home" aria-label="返回启研首页"><span class="foot-star" aria-hidden="true">✦</span><strong>启研</strong></a><p>让第一次研究，也有迹可循。</p><small>ResearchLaunch</small></div>
+<div class="colophon-main"><div class="colophon-brand"><a href="#home" aria-label="返回启研首页"><span class="foot-star" aria-hidden="true">✦</span><strong>启研</strong></a><p>陪计算机研究新生练习与 AI 协作、独立求证。</p><small>ResearchLaunch</small></div>
 <nav aria-label="开始研究"><h2>开始研究</h2><a href="#home/paths">选择研究路径</a><a href="#projects">我的项目</a><a href="#home/gallery">全部功能</a></nav>
 <nav aria-label="研究记录"><h2>研究记录</h2><a href="#tools">科研工具与练习</a><a href="#home/journal">研究手记</a><a href="#growth">成长档案</a></nav>
 <nav aria-label="关于启研"><h2>关于启研</h2><a href="#home/about">产品简介</a><a href="#home/walkthrough">使用演示</a><a href="https://github.com/gjn12-31/qiyan-research-studio" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></nav></div>
 <div class="colophon-base"><span>启研 ResearchLaunch · 科研工作台</span><span>项目与练习保存在当前浏览器</span></div></div></footer><dialog id="modal"></dialog><div id="toast" role="status"></div><script>
 const paths = [
- {key:'A',name:'第一次组会调研',en:'LITERATURE SURVEY',icon:'book',pitch:'从模糊方向，到一场有依据的组会汇报。',stages:['澄清问题','文献检索','文献精读','撰写综述','准备汇报','模拟答辩'],aims:[
+ {key:'A',name:'第一次组会调研',en:'LITERATURE SURVEY',icon:'book',pitch:'用 AI 拓展检索线索，自己查原文、答辩和解释。',stages:['澄清问题','文献检索','文献精读','撰写综述','准备汇报','模拟答辩'],aims:[
  '把导师给出的方向收窄，写出研究对象、可回答的问题和初步检索式。','比较两组关键词的检索结果，写下纳入和排除文献的理由。','用自己的话回答三个问题：作者想解决什么？用什么证据？结论在哪些条件下成立？','围绕一个分歧组织综述，比较至少两种解释，指出还缺什么证据。','为组会整理核心观点、图表和讲述顺序，给每个重要结论标出来源。','先在工具箱完成五轮模拟问答，再记录最需要修正的回答。']},
- {key:'B',name:'第一个论文复现',en:'PAPER REPLICATION',icon:'layers',pitch:'从拆解方法，到解释每一次结果偏差。',stages:['解析方法','搭建环境','结果对齐','消融验证','复现报告'],aims:[
+ {key:'B',name:'第一个论文复现',en:'PAPER REPLICATION',icon:'layers',pitch:'请 AI 提出偏差假设，自己控制变量、调试与验证。',stages:['解析方法','搭建环境','结果对齐','消融验证','复现报告'],aims:[
  '拆解论文的方法假设、核心指标、数据划分和对照条件。','记录依赖版本、随机种子和硬件环境，说明复核环境的方法。','比较原文与复现的关键指标，记录差异和下一次排查的变量。','只改变一个因素，先写预期，再对照观察到的指标变化。','汇总可复核的设定、结果和差异，写出仍待验证的解释。']},
- {key:'C',name:'第一篇论文投稿',en:'FIRST PUBLICATION',icon:'pen',pitch:'从研究想法，到经得起追问的论文。',stages:['界定选题','研究设计','记录实验','论文写作','模拟审稿','投稿准备'],aims:[
+ {key:'C',name:'第一篇论文投稿',en:'FIRST PUBLICATION',icon:'pen',pitch:'请 AI 挑战论证，自己核对实验、限定贡献与主张。',stages:['界定选题','研究设计','记录实验','论文写作','模拟审稿','投稿准备'],aims:[
  '写下核心问题，并结合已有工作界定新颖性与可行性。','为每个预期主张列出所需证据、比较基线和失败条件。','记录实验选择、原始结果和异常，解释为什么保留或排除某组数据。','选择一个段落，用自己的话连接主张、证据与适用条件。','从方法、证据和表达三个视角审视稿件，写下逐项修改决定。','核对目标期刊要求，整理投稿信、数据声明和最终修改记录。']}
 ];
 const skills=['问题定义','批判阅读','实验验证','学术表达','项目管理','AI 协作'];
@@ -917,9 +917,9 @@ const galleryDescriptions={
   journal:'回到当前项目，回看近期练习和归档的阶段产出。'
 };
 const welcomeAnswers=[
-  ['启研是什么？','给第一次做研究的你，一张可追溯的任务卡。','准备第一次组会、复现论文或投稿时，启研会把目标拆成阶段任务。写下你怎么判断，再把它连回原文、图表或实验记录。','看看怎样使用','walkthrough'],
-  ['从哪里开始？','先选这次要交付的成果。','要向组会报告，就选「第一次组会调研」。创建项目后，第一张任务卡会请你写下研究问题、判断依据以及可以核查的材料。','选择研究路径','paths'],
-  ['最后会留下什么？','一份可以回到原始材料的研究档案。','通过检查点后，阶段产出、判断理由和证据位置会一起进入成长档案。下次汇报时，你可以打开记录或导出作品集。','查看成长档案','growth']
+  ['启研是什么？','给计算机研究新生的 AI 协作训练台。','AI 可以解释算法、提出实验方案或批注论文。你负责提出可检验的问题、辨认建议中的假设，亲手验证，并在新条件下解释自己的选择。','看看怎样使用','walkthrough'],
+  ['从哪里开始？','选一个你想练习的研究决定。','要向组会报告，就选「第一次组会调研」。创建项目后，第一张任务卡会请你写下研究问题、判断依据以及可以核查的材料。','选择研究路径','paths'],
+  ['最后会留下什么？','一份能回看协作过程的学习档案。','通过检查点后，阶段产出、判断理由和证据位置会一起进入成长档案。下次汇报时，你可以打开记录或导出作品集。','查看成长档案','growth']
 ];
 function illustration(id,cls=''){
   const index=observatoryChapters.findIndex(row=>row[0]===id);
@@ -930,7 +930,7 @@ function welcomeReply(index){
   return '<h3>'+title+'</h3><p>'+copy+'</p><a href="#'+(target==='growth'?'growth':'home/'+target)+'">'+action+' <span aria-hidden="true">↗</span></a>';
 }
 function welcomeDesk(){
-  return '<section id="about" class="welcome-section"><div class="obs-wrap welcome-layout"><div class="welcome-copy"><span class="overline">关于启研</span><h2>第一次做研究，<br>从哪里开始？</h2><p>点一个你关心的问题。</p><div class="welcome-questions">'+welcomeAnswers.map(([q],i)=>'<button data-welcome="'+i+'" aria-pressed="'+(i===0)+'" aria-controls="welcomeReply">'+q+'</button>').join('')+'</div></div>'+
+  return '<section id="about" class="welcome-section"><div class="obs-wrap welcome-layout"><div class="welcome-copy"><span class="overline">关于启研</span><h2>AI 能帮到哪一步，<br>我该亲手做什么？</h2><p>点一个你关心的问题。</p><div class="welcome-questions">'+welcomeAnswers.map(([q],i)=>'<button data-welcome="'+i+'" aria-pressed="'+(i===0)+'" aria-controls="welcomeReply">'+q+'</button>').join('')+'</div></div>'+
     '<div class="welcome-tableau"><div aria-hidden="true" class="desk-ring"></div>'+illustration('budget','float-sand')+illustration('screen','float-pages')+
     '<div class="desk-conversation"><div class="desk-question" id="welcomeQuestion">'+welcomeAnswers[0][0]+'</div><div class="desk-answer" id="welcomeReply" aria-live="polite">'+welcomeReply(0)+'</div></div>'+illustration('coaching','desk-guide')+'</div></div></section>';
 }
@@ -1202,9 +1202,9 @@ function chapterModules() {
 function home(){
   return '<div id="observatory"><section class="obs-hero" id="top">'+
     '<div class="hero-field"></div><div class="obs-wrap obs-hero-grid"><div class="obs-intro">'+
-    '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 科研工作台</div>'+
-    '<h1>让研究，<br>从<em>好问题</em>开始。</h1>'+
-    '<p>为第一次组会、论文复现和投稿而设计。<br>选一条路径，写下判断，带着原始证据去汇报。</p>'+
+    '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 计算机研究新生</div>'+
+    '<h1>和 AI 一起研究，<br>练出<em>自己的判断。</em></h1>'+
+    '<p>从一段生成代码、一条论文建议开始。先写自己的预期，再用代码、数据或原文检验 AI，最后换个条件独立再做一次。</p>'+
     '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
     '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="about"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
     welcomeDesk()+workflowTheater()+moduleGallery(chapterModules())+studyWindows()+'</div>';
