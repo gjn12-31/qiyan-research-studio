@@ -44,8 +44,9 @@ function orbitalScene() {
   ];
   const contours=pieces.map(d=>'<path d="'+d+'"/>').join('');
   return '<div class="observatory-art" role="img" aria-label="日光下的启研望远镜，镜面泛着玉绿色反光">'+
+    '<div class="instrument-plinth" aria-hidden="true"><i></i></div><svg class="sky-register" viewBox="0 0 600 390" aria-hidden="true"><defs><pattern id="sky-points" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".95" fill="#527e78"/></pattern></defs><rect width="600" height="390" fill="url(#sky-points)"/><g fill="none" stroke="currentColor" stroke-width="1"><path d="M30 122V95h25 M565 230v25h-25 M48 62l5 -4 4 5 M482 57h18m-9 -9v18 M65 305l63 -22 28 -35 51 15"/><circle cx="128" cy="283" r="3"/><circle cx="156" cy="248" r="3"/></g></svg>'+
     '<div class="chart-layer" aria-hidden="true"><div class="dial-ring"></div><div class="dial-cross"></div></div>'+
-    '<div class="orbit-layer" aria-hidden="true"><i class="orbit o1"><b></b></i><i class="orbit o2"><b></b></i></div>'+
+    '<div class="orbit-layer" aria-hidden="true"><i class="orbit o1"><b></b></i><i class="orbit o2"><b></b></i><i class="orbit o3"><b></b></i></div>'+
     '<div class="scope-layer"><svg class="day-scope" viewBox="0 0 900 600" aria-hidden="true"><defs>'+
     '<clipPath id="instrument-cut">'+contours+'</clipPath><mask id="leg-gaps"><rect width="900" height="600" fill="white"/>'+gaps.map(d=>'<path fill="black" d="'+d+'"/>').join('')+'</mask>'+
     '<linearGradient id="lens-light" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#173e37" stop-opacity=".7"/><stop offset=".55" stop-color="#16CF8C" stop-opacity=".46"/><stop offset="1" stop-color="#c9f1ed" stop-opacity=".72"/></linearGradient></defs>'+
@@ -72,7 +73,7 @@ function home() {
     '<h1>让研究，<br>从<em>好问题</em>开始。</h1>'+
     '<p>为第一次组会、复现与投稿而设计。<br>带着一个问题出发，把每个判断落到证据上。</p>'+
     '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
-    orbitalScene()+'</div><div class="obs-wrap hero-baseline"><button data-jump="paths"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
+    '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="paths"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
     '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div><i class="reading-progress"></i></nav>'+
     '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
     '<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div></div></section>'+
@@ -126,6 +127,10 @@ function mountObservatory(root) {
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='motionToggle'){toggleMotion();}
+    else if(b.dataset.optic){
+      hero.classList.toggle('near-optic',b.dataset.optic==='detail');
+      hero.querySelectorAll('[data-optic]').forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
+    }
     else if(b.dataset.jump){root.querySelector('#'+b.dataset.jump)?.scrollIntoView({behavior:paused?'instant':'smooth',block:'start'});}
     else if(b.hasAttribute('data-scene')){scene=Number(b.dataset.scene);displayScene();}
     else if(b.hasAttribute('data-choice')){replies.set(scene,Number(b.dataset.choice));displayScene();root.querySelector('[data-choice="'+replies.get(scene)+'"]').focus({preventScroll:true});}
@@ -143,6 +148,9 @@ function mountObservatory(root) {
   }
   const onScroll=()=>{if(!readFrame)readFrame=requestAnimationFrame(updateRead);};
   window.addEventListener('scroll',onScroll,{passive:true,signal});window.addEventListener('resize',onScroll,{signal});
+  const heroObserver=new IntersectionObserver(([entry])=>hero.classList.toggle('optics-idle',!entry.isIntersecting));
+  heroObserver.observe(hero);
+  signal.addEventListener('abort',()=>heroObserver.disconnect(),{once:true});
   mountStations(root,signal);setMotion();displayScene();displayMode(0);updateRead();
   return ()=>{controller.abort();cancelAnimationFrame(frame);cancelAnimationFrame(readFrame);};
 }

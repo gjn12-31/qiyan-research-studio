@@ -166,6 +166,31 @@ body:has(#observatory) footer{margin-top:0}
 .atlas-card:is(:hover,:focus-visible) .plate-art::before{opacity:1}
 @media(max-width:640px){.atlas-card .plate-art::before{left:2%;width:96%}}
 
+/* Daylight optical mount */
+.instrument-stage{position:relative;min-width:0;isolation:isolate}
+.hero-field{background:radial-gradient(ellipse at calc(77% + var(--mx)*3%) 39%,#c2e3d973,transparent 35%),linear-gradient(110deg,#eaf2f4,#f6f7f3)}
+.sky-register{position:absolute;inset:4% 0 0;width:100%;height:90%;color:#5c8c80;opacity:.32;mask-image:linear-gradient(120deg,transparent,#000 20% 84%,transparent)}
+.instrument-plinth{position:absolute;left:26%;right:16%;height:11%;bottom:5%;border-radius:50%;background:linear-gradient(178deg,#edf9f15c 42%,#acc7be9c);border:1px solid #aac4b785;box-shadow:0 5px 0 -1px #a6bfb5,0 8px 0 -3px #d0dfd7,0 15px 18px -7px #355b4d52;transform:translate(calc(var(--mx)*3px),calc(var(--my)*2px))}
+.instrument-plinth i{position:absolute;inset:8% 7%;border:1px solid #9abfaf;border-radius:inherit;background:radial-gradient(ellipse at 50% 68%,#81a79762,transparent 52%)}
+.orbit.o3{width:68%;height:48%;transform:translate(-50%,-50%) rotate(-51deg);border-style:dashed;border-color:#72a89468}
+.orbit b{inset:0 auto auto 0;width:7px;height:7px;offset-path:ellipse(50% 50% at 50% 50%);offset-distance:16%;background:radial-gradient(circle at 32% 24%,white,#63d3b2 34%,#377d68 77%);box-shadow:0 0 8px #4bcd9677;animation:orbit-travel 15s linear infinite}
+.o2 b{offset-distance:65%;animation-duration:21s;animation-direction:reverse;width:5px;height:5px}.o3 b{offset-distance:78%;animation-duration:28s;width:4px;height:4px}
+@keyframes orbit-travel{to{offset-distance:116%}}
+.o2 b{animation-name:orbit-two}.o3 b{animation-name:orbit-three}
+@keyframes orbit-two{to{offset-distance:165%}}@keyframes orbit-three{to{offset-distance:178%}}
+.optics-idle .orbit b{animation-play-state:paused}
+.day-scope{transition:transform 180ms,filter 180ms;transform-origin:87% 21%}
+.near-optic .day-scope{transform:scale(1.43);filter:drop-shadow(0 6px 8px #215e4e3b)}
+.near-optic .observatory-art{overflow:clip}.near-optic .scope-etch{filter:saturate(.42) contrast(1.04)}
+.optic-selector{position:absolute;right:1.5%;bottom:-5px;display:flex;padding:3px;border:1px solid #bbd1c5;border-radius:28px;background:#fafdf9e6;box-shadow:inset 0 1px white,0 5px 13px -6px #3159444a}
+.optic-selector button{min-height:32px;padding:3px 13px;border-radius:inherit;font-size:12px;color:#3e6153;transition:background 160ms,color 160ms}
+.optic-selector button[aria-pressed=true]{background:#275641;color:white;box-shadow:inset 0 1px #ffffff36,0 2px 5px #183c2c29}
+.atlas-cards{box-shadow:inset 0 1px white,0 12px 32px -24px #244e3c80}
+.atlas-card{isolation:isolate;transition:background 180ms}
+.atlas-card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 24% 42%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 72%);opacity:.28;transition:opacity 180ms}
+.atlas-card:is(:hover,:focus-visible)::before{opacity:1}.instrument-icon{box-shadow:inset 0 1px #fff,0 4px 7px -5px #32644873}
+@media(max-width:640px){.instrument-stage{padding-bottom:25px}.optic-selector{right:3%;bottom:3px}.optic-selector button{min-height:30px}.instrument-plinth{bottom:4%}}
+
 </style><style>
 .page{padding-top:18px;min-height:calc(100vh - 190px)}
 .pagehead{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0 20px;margin-bottom:18px;border-bottom:1px solid var(--line)}
@@ -779,8 +804,9 @@ function orbitalScene() {
   ];
   const contours=pieces.map(d=>'<path d="'+d+'"/>').join('');
   return '<div class="observatory-art" role="img" aria-label="日光下的启研望远镜，镜面泛着玉绿色反光">'+
+    '<div class="instrument-plinth" aria-hidden="true"><i></i></div><svg class="sky-register" viewBox="0 0 600 390" aria-hidden="true"><defs><pattern id="sky-points" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".95" fill="#527e78"/></pattern></defs><rect width="600" height="390" fill="url(#sky-points)"/><g fill="none" stroke="currentColor" stroke-width="1"><path d="M30 122V95h25 M565 230v25h-25 M48 62l5 -4 4 5 M482 57h18m-9 -9v18 M65 305l63 -22 28 -35 51 15"/><circle cx="128" cy="283" r="3"/><circle cx="156" cy="248" r="3"/></g></svg>'+
     '<div class="chart-layer" aria-hidden="true"><div class="dial-ring"></div><div class="dial-cross"></div></div>'+
-    '<div class="orbit-layer" aria-hidden="true"><i class="orbit o1"><b></b></i><i class="orbit o2"><b></b></i></div>'+
+    '<div class="orbit-layer" aria-hidden="true"><i class="orbit o1"><b></b></i><i class="orbit o2"><b></b></i><i class="orbit o3"><b></b></i></div>'+
     '<div class="scope-layer"><svg class="day-scope" viewBox="0 0 900 600" aria-hidden="true"><defs>'+
     '<clipPath id="instrument-cut">'+contours+'</clipPath><mask id="leg-gaps"><rect width="900" height="600" fill="white"/>'+gaps.map(d=>'<path fill="black" d="'+d+'"/>').join('')+'</mask>'+
     '<linearGradient id="lens-light" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#173e37" stop-opacity=".7"/><stop offset=".55" stop-color="#16CF8C" stop-opacity=".46"/><stop offset="1" stop-color="#c9f1ed" stop-opacity=".72"/></linearGradient></defs>'+
@@ -807,7 +833,7 @@ function home() {
     '<h1>让研究，<br>从<em>好问题</em>开始。</h1>'+
     '<p>为第一次组会、复现与投稿而设计。<br>带着一个问题出发，把每个判断落到证据上。</p>'+
     '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
-    orbitalScene()+'</div><div class="obs-wrap hero-baseline"><button data-jump="paths"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
+    '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="paths"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
     '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div><i class="reading-progress"></i></nav>'+
     '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
     '<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div></div></section>'+
@@ -861,6 +887,10 @@ function mountObservatory(root) {
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='motionToggle'){toggleMotion();}
+    else if(b.dataset.optic){
+      hero.classList.toggle('near-optic',b.dataset.optic==='detail');
+      hero.querySelectorAll('[data-optic]').forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
+    }
     else if(b.dataset.jump){root.querySelector('#'+b.dataset.jump)?.scrollIntoView({behavior:paused?'instant':'smooth',block:'start'});}
     else if(b.hasAttribute('data-scene')){scene=Number(b.dataset.scene);displayScene();}
     else if(b.hasAttribute('data-choice')){replies.set(scene,Number(b.dataset.choice));displayScene();root.querySelector('[data-choice="'+replies.get(scene)+'"]').focus({preventScroll:true});}
@@ -878,6 +908,9 @@ function mountObservatory(root) {
   }
   const onScroll=()=>{if(!readFrame)readFrame=requestAnimationFrame(updateRead);};
   window.addEventListener('scroll',onScroll,{passive:true,signal});window.addEventListener('resize',onScroll,{signal});
+  const heroObserver=new IntersectionObserver(([entry])=>hero.classList.toggle('optics-idle',!entry.isIntersecting));
+  heroObserver.observe(hero);
+  signal.addEventListener('abort',()=>heroObserver.disconnect(),{once:true});
   mountStations(root,signal);setMotion();displayScene();displayMode(0);updateRead();
   return ()=>{controller.abort();cancelAnimationFrame(frame);cancelAnimationFrame(readFrame);};
 }

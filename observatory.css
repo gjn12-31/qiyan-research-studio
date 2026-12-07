@@ -91,3 +91,28 @@ body:has(#observatory) footer{margin-top:0}
 .atlas-card .plate-art::before{content:"";position:absolute;left:11px;top:67%;width:101px;height:11px;border-radius:50%;background:radial-gradient(ellipse,#34695223,transparent 68%);pointer-events:none;opacity:.4;transition:opacity 180ms}
 .atlas-card:is(:hover,:focus-visible) .plate-art::before{opacity:1}
 @media(max-width:640px){.atlas-card .plate-art::before{left:2%;width:96%}}
+
+/* Daylight optical mount */
+.instrument-stage{position:relative;min-width:0;isolation:isolate}
+.hero-field{background:radial-gradient(ellipse at calc(77% + var(--mx)*3%) 39%,#c2e3d973,transparent 35%),linear-gradient(110deg,#eaf2f4,#f6f7f3)}
+.sky-register{position:absolute;inset:4% 0 0;width:100%;height:90%;color:#5c8c80;opacity:.32;mask-image:linear-gradient(120deg,transparent,#000 20% 84%,transparent)}
+.instrument-plinth{position:absolute;left:26%;right:16%;height:11%;bottom:5%;border-radius:50%;background:linear-gradient(178deg,#edf9f15c 42%,#acc7be9c);border:1px solid #aac4b785;box-shadow:0 5px 0 -1px #a6bfb5,0 8px 0 -3px #d0dfd7,0 15px 18px -7px #355b4d52;transform:translate(calc(var(--mx)*3px),calc(var(--my)*2px))}
+.instrument-plinth i{position:absolute;inset:8% 7%;border:1px solid #9abfaf;border-radius:inherit;background:radial-gradient(ellipse at 50% 68%,#81a79762,transparent 52%)}
+.orbit.o3{width:68%;height:48%;transform:translate(-50%,-50%) rotate(-51deg);border-style:dashed;border-color:#72a89468}
+.orbit b{inset:0 auto auto 0;width:7px;height:7px;offset-path:ellipse(50% 50% at 50% 50%);offset-distance:16%;background:radial-gradient(circle at 32% 24%,white,#63d3b2 34%,#377d68 77%);box-shadow:0 0 8px #4bcd9677;animation:orbit-travel 15s linear infinite}
+.o2 b{offset-distance:65%;animation-duration:21s;animation-direction:reverse;width:5px;height:5px}.o3 b{offset-distance:78%;animation-duration:28s;width:4px;height:4px}
+@keyframes orbit-travel{to{offset-distance:116%}}
+.o2 b{animation-name:orbit-two}.o3 b{animation-name:orbit-three}
+@keyframes orbit-two{to{offset-distance:165%}}@keyframes orbit-three{to{offset-distance:178%}}
+.optics-idle .orbit b{animation-play-state:paused}
+.day-scope{transition:transform 180ms,filter 180ms;transform-origin:87% 21%}
+.near-optic .day-scope{transform:scale(1.43);filter:drop-shadow(0 6px 8px #215e4e3b)}
+.near-optic .observatory-art{overflow:clip}.near-optic .scope-etch{filter:saturate(.42) contrast(1.04)}
+.optic-selector{position:absolute;right:1.5%;bottom:-5px;display:flex;padding:3px;border:1px solid #bbd1c5;border-radius:28px;background:#fafdf9e6;box-shadow:inset 0 1px white,0 5px 13px -6px #3159444a}
+.optic-selector button{min-height:32px;padding:3px 13px;border-radius:inherit;font-size:12px;color:#3e6153;transition:background 160ms,color 160ms}
+.optic-selector button[aria-pressed=true]{background:#275641;color:white;box-shadow:inset 0 1px #ffffff36,0 2px 5px #183c2c29}
+.atlas-cards{box-shadow:inset 0 1px white,0 12px 32px -24px #244e3c80}
+.atlas-card{isolation:isolate;transition:background 180ms}
+.atlas-card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 24% 42%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 72%);opacity:.28;transition:opacity 180ms}
+.atlas-card:is(:hover,:focus-visible)::before{opacity:1}.instrument-icon{box-shadow:inset 0 1px #fff,0 4px 7px -5px #32644873}
+@media(max-width:640px){.instrument-stage{padding-bottom:25px}.optic-selector{right:3%;bottom:3px}.optic-selector button{min-height:30px}.instrument-plinth{bottom:4%}}
