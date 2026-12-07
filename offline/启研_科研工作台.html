@@ -403,6 +403,7 @@ html:not(.quiet-motion) .film-playing .archive-stamp{animation:stamp-record 2s e
 </style><style>
 .ability-section{padding:clamp(36px,5.5vw,80px) 0;background:linear-gradient(120deg,#edf5f0,#f8faf6);border-block:1px solid #d4e1d7}.ability-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 10px}.ability-grid button{display:flex;align-items:center;gap:10px;padding:15px;border:1px solid #c1d5c9;border-radius:12px;text-align:left;color:#315a46;background:#fafdf9}.ability-grid button[aria-pressed=true]{background:#245c46;color:#fff;border-color:#245c46}.ability-grid .ic{width:20px;flex-shrink:0}.ability-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ability-details small{font-weight:620;color:#377055}.ability-details p{margin-top:4px;line-height:1.65}.ability-details>div+div{border-left:1px solid #cfdfd2;padding-left:16px}#abilityPreview{background:#fdfffb;border:1px solid #c1d5c9;border-radius:14px;padding:20px;box-shadow:0 10px 22px -20px #2c543b}#abilityPreview .btn{margin-top:14px}@media(max-width:700px){.ability-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ability-grid button{padding:11px;gap:6px;font-size:14px}.ability-details{grid-template-columns:1fr;gap:9px}.ability-details>div+div{border-left:0;padding-left:0}.ability-details p{margin:0}}
 .learn-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:17px;align-items:start}.learn-source{background:linear-gradient(135deg,#203e35,#295841);color:#f7fff9}.learn-source .overline{color:#b7e5c9}.learn-source h2,.learn-work h2{font-size:22px;line-height:1.42;margin:0 0 8px}.learn-source pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#daf0de;line-height:1.8;font:15px/1.8 var(--mono);margin:15px 0 0}.learn-work p{color:var(--body);line-height:1.7}.learn-work .field{margin:15px 0}.learn-work blockquote{background:#eef5ef;border-left:3px solid #86b397;margin:12px 0 18px;padding:13px;white-space:pre-wrap;overflow-wrap:anywhere}.learn-status:not(:empty){margin-top:10px}.learn-page textarea{width:100%}@media(max-width:720px){.learn-layout{grid-template-columns:1fr}}
+.stage-brief{padding:12px 16px;margin:13px 0;background:#eaf3ec;border:1px solid #c2d7c9;border-radius:10px}.stage-brief summary{font-weight:600;color:#2a5840;cursor:pointer}.stage-brief summary .ic{width:16px;vertical-align:middle}.stage-brief p{margin:8px 0;line-height:1.6}.stage-brief small{color:#56705c}
 
 </style></head>
 <body><header id="head"></header><main id="app"></main><footer class="colophon"><div class="obs-wrap">
@@ -1023,6 +1024,37 @@ function learningSnapshot(key,d){
     decision:d.decision,proof:d.proof,independent:d.independent};
 }
 
+const stageTraining={
+  A:[
+    ['frame','列出两种检索方向，各写出一个隐含假设。','从方向中选一个可回答的问题，并说明为何放弃另一个。'],
+    ['argue','为检索式建议同义词，并列出可能漏掉的文献类型。','亲自运行检索，打开论文，解释一条纳入和一条排除决定。'],
+    ['verify','对照方法段解释一个关键步骤，指出它依赖的条件。','在原文或伪代码标出该步骤，自己推演一次输入与输出。'],
+    ['argue','对综述草稿提出一种不同解释。','找出能区分两种解释的原始结果，标出目前的证据缺口。'],
+    ['argue','从听众视角指出最难相信的一句汇报结论。','选支持该句的图表，独立解释横纵轴、样本和适用范围。'],
+    ['adapt','改变汇报中的一个实验条件，再追问一次。','收起讲稿，解释原回答哪部分仍成立以及下一步怎样检验。']],
+  B:[
+    ['verify','把方法拆成输入、关键变换和输出，列出假设。','在原文定位每个步骤，手算一个小输入的预期结果。'],
+    ['verify','根据依赖和报错给出两个排查假设。','记录实际版本，做最小运行，只改一处并观察差异。'],
+    ['verify','列出原文与本机结果可能不一致的配置。','用同一划分和指标比较基线，保留命令、种子和日志位置。'],
+    ['adapt','建议一个能够区分两种解释的消融实验。','先写方向性预测，只改变一个变量，用实际结果修订解释。'],
+    ['argue','阅读报告，指出哪一条归因还缺对照。','区分已复现的观察与待验证的原因，链接相应运行记录。']],
+  C:[
+    ['frame','根据你提供的已有工作，提出一个可能的研究缺口。','查原文确认差异，将可实现的贡献写成一个可检验的问题。'],
+    ['verify','挑战实验方案，提出一个混杂因素或遗漏基线。','用对照条件解释怎样排除它，并预先写下失败标准。'],
+    ['verify','帮你列出异常结果的候选解释和所需检查。','回看原始日志，记录实际观察以及保留或排除的理由。'],
+    ['argue','标出段落中暗含因果、显著性或泛化的词。','逐项对照表格，亲自重写超出材料范围的句子。'],
+    ['adapt','用审稿人的口吻质疑最重要的一条主张。','区分可以据现有证据回应的部分与需要补做的实验。'],
+    ['argue','列出稿件中使用 AI 的环节，提示可能遗漏的披露。','回查目标刊会的作者指南，核实引用与披露，保留核查位置。']]
+};
+function trainingBrief(p,i){
+  const [key,request,own]=stageTraining[p.path][i];
+  return '<details class="stage-brief" open><summary>'+ic('compass')+' 本阶段练习 · '+abilities[key].name+'</summary><p><b>请 AI</b>　'+request+'</p><p><b>我负责</b>　'+own+'</p>'+(p.goal&&abilities[p.goal]?'<small>我的长期练习目标 · '+abilities[p.goal].name+'</small>':'')+'</details>';
+}
+function goalPicker(){
+  const key=Object.hasOwn(abilities,state.ability)?state.ability:'verify';
+  return '<label class="field">这次项目最想练的能力<select name="goal">'+Object.entries(abilities).map(([k,v])=>'<option value="'+k+'" '+(k===key?'selected':'')+'>'+v.name+'</option>').join('')+'</select></label>';
+}
+
 'use strict';
 
 const galleryDescriptions={
@@ -1449,7 +1481,7 @@ function taskPage(p, idx) {
     field('原文摘记或实验观察（选填）','excerpt',r.excerpt,'摘录支持判断的句子，或记下原始观察。',true)+
     '<label class="verify ledger-verify"><input type="checkbox" name="checked" '+(r.checked?'checked':'')+'><span>我已核对原始材料，确认这条证据支持当前判断及其适用条件。</span></label>'+btn('从手册引用','picksource','book','btn secondary small')+'</div></section>';
   const editor='<form id="taskForm" class="task-desk" data-id="'+p.id+'" data-idx="'+i+'">'+
-    '<section class="writing paper-sheet"><div class="sheet-pad">'+taskHead+related+
+    '<section class="writing paper-sheet"><div class="sheet-pad">'+taskHead+trainingBrief(p,i)+related+
     field('我的阶段产出','text',r.text,'请整理'+outputsByPath[p.path][i]+'。',true)+
     field('判断依据','reason',r.reason,'为什么这样判断？你排除了哪种解释？',true)+'</div></section>'+
     '<aside class="coach-console" id="taskCoach">'+coachingPanel(p,i,r)+'</aside>'+evidence+
@@ -1565,7 +1597,7 @@ function header(page){$('#head').innerHTML='<div class="wrap bar"><a class="bran
 function pathCards(){return '<div class="paths">'+paths.map(p=>'<button class="path '+p.key+'" data-act="new:'+p.key+'"><span class="kicker">'+p.en+'</span><h3>'+p.name+'</h3><p>'+p.pitch+'</p><span class="tagline">'+ic(p.icon)+p.stages.length+' 个阶段</span><canvas aria-hidden="true" data-art="'+p.key+'"></canvas></button>').join('')+'</div>'}
 function projectLine(p){const t=pathOf(p);return '<article class="project-line">'+tag(finished(p)?'已完成':'进行中','live')+' <span class="sub">'+t.name+'</span><h3>'+esc(p.name)+'</h3><p class="sub">当前阶段 · '+stageOf(p)+'</p><div style="margin-top:12px">'+progress(p.step,t.stages.length)+'</div><div class="actions" style="margin-top:13px">'+link(finished(p)?'查看作品':'继续研究','project/'+p.id,'folder','btn secondary small')+'</div></article>'}
 let projectFilter='全部';
-function projects(){const items=state.projects.filter(p=>projectFilter==='全部'||(finished(p)?'已完成':'进行中')===projectFilter);return '<div class="wrap page project-space">'+pageHead('PROJECT SPACE','项目空间','从一个研究问题出发，逐个完成你的里程碑。',btn('开启新项目','new:A','plus'))+sectionHead('我的项目','PROJECT INDEX')+'<div class="filters">'+['全部','进行中','已完成'].map(f=>btn(f,'filter:'+f,'','chip '+(f===projectFilter?'on':''))).join('')+'</div>'+items.map(p=>'<div class="work-card '+p.path+'"><div class="project-glyph" aria-hidden="true"><canvas data-art="'+p.path+'"></canvas></div><div class="project-brief"><div class="between"><div>'+ '<h3>'+esc(p.name)+'</h3>'+tag(pathOf(p).name)+' '+tag(finished(p)?'已完成':'进行中','live')+'<p class="sub">当前阶段 · '+stageOf(p)+(p.due?'　目标日期 '+esc(p.due):'')+'</p></div>'+link('进入项目','project/'+p.id,'folder','btn secondary small nowrap')+'</div>'+progress(p.step,pathOf(p).stages.length)+'</div></div>').join('')+(items.length?'':'<div class="card empty">这个状态下还没有项目。</div>')+'<section class="section">'+sectionHead('从模板启动','PATHWAYS')+'<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div>'+'</section></div>'}
+function projects(){const items=state.projects.filter(p=>projectFilter==='全部'||(finished(p)?'已完成':'进行中')===projectFilter);return '<div class="wrap page project-space">'+pageHead('PROJECT SPACE','项目空间','从一个研究问题出发，逐个完成你的里程碑。',btn('开启新项目','new:A','plus'))+sectionHead('我的项目','PROJECT INDEX')+'<div class="filters">'+['全部','进行中','已完成'].map(f=>btn(f,'filter:'+f,'','chip '+(f===projectFilter?'on':''))).join('')+'</div>'+items.map(p=>'<div class="work-card '+p.path+'"><div class="project-glyph" aria-hidden="true"><canvas data-art="'+p.path+'"></canvas></div><div class="project-brief"><div class="between"><div>'+ '<h3>'+esc(p.name)+'</h3>'+tag(pathOf(p).name)+' '+(abilities[p.goal]?tag(abilities[p.goal].name):'')+' '+tag(finished(p)?'已完成':'进行中','live')+'<p class="sub">当前阶段 · '+stageOf(p)+(p.due?'　目标日期 '+esc(p.due):'')+'</p></div>'+link('进入项目','project/'+p.id,'folder','btn secondary small nowrap')+'</div>'+progress(p.step,pathOf(p).stages.length)+'</div></div>').join('')+(items.length?'':'<div class="card empty">这个状态下还没有项目。</div>')+'<section class="section">'+sectionHead('从模板启动','PATHWAYS')+'<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div>'+'</section></div>'}
 const hints=['示范','引导','只评审'];
 function level(p,i=p.step){return Math.min(2,Math.floor((i+Number(p.baseline||0))/2))}
 const rubric=(r={})=>[{name:'自己的判断',ok:(r.text||'').trim().length>=16,tip:'请用至少 16 个字写清你的判断和对象。'},{name:'判断依据',ok:(r.reason||'').trim().length>=12,tip:'请用至少 12 个字解释你的取舍或替代方案。'},{name:'证据定位',ok:!!(r.source||'').trim()&&!!(r.loc||'').trim(),tip:'请补上来源名称与页码、表号或记录位置。'},{name:'亲自核查',ok:!!r.checked,tip:'请核查原始材料和适用条件，再勾选核查项。'}];
@@ -1601,7 +1633,7 @@ function growth(){const rows=allRecords().filter(o=>o.r.done).sort((a,b)=>b.r.do
  return '<div class="wrap page growth-page">'+pageHead('GROWTH ARCHIVE','成长档案','从每一次研究决定里，回看你如何提问、验证和调整。',btn('导师视图','mentor','user','btn secondary'))+'<div class="summary">'+[['进行中项目',state.projects.filter(p=>!finished(p)).length],['已过检查点',rows.length],['已存证据',state.sources.length]].map(([s,n])=>'<div class="stat"><b>'+n+'</b><small>'+s+'</small></div>').join('')+'</div><section class="section split"><div class="panel">'+sectionHead('研究作品集','PORTFOLIO',btn('导出','export','download','flat'))+'<div class="tabs">'+['判断日志','项目作品','证据索引','AI 协作复盘'].map(x=>btn(x,'growthtab:'+x,'','chip '+(growthTab===x?'on':''))).join('')+'</div>'+list+'</div><div class="panel radar-panel">'+sectionHead('六维能力雷达','EVIDENCE')+radar()+'<p class="form-note">轴线表示各维度已有的阶段记录数，每格一条，最多显示四条。可结合原始作品判断能力表现。</p></div></section></div>'}
 function showModal(title,body){const d=$('#modal');d.innerHTML='<div class="modal-head"><h2 id="modal-title">'+esc(title)+'</h2><button class="round" data-act="dismiss" aria-label="关闭">'+ic('close')+'</button></div><div class="modal-inner">'+body+'</div>';d.setAttribute('aria-labelledby','modal-title');if(!d.open)d.showModal();d.scrollTop=0}
 function closeModal(){if($('#modal').open)$('#modal').close()}
-function newProject(k='A'){const t=pathOf(k)||paths[0];showModal('开启新项目','<form id="newForm"><label class="field">研究路径<select name="path" id="pathSelect">'+paths.map(p=>'<option value="'+p.key+'" '+(p===t?'selected':'')+'>'+p.name+'</option>').join('')+'</select></label><div class="note" id="pathPreview">'+t.stages.join('　›　')+'</div>'+field('项目名称','name','','例如，课程作业中 AI 代码的验证方法')+'<label class="field">我的起点<select name="baseline"><option value="0">第一次尝试，希望看一个示范</option><option value="2">已有经验，希望获得方向提示</option><option value="4">可以独立完成，直接接受评审</option></select></label><label class="field">预计完成日期（选填）<input name="due" type="date"></label><div class="actions"><button class="btn">'+ic('flag')+'创建并领取任务卡</button></div></form>');$('#newForm [name=name]').required=true}
+function newProject(k='A'){const t=pathOf(k)||paths[0];showModal('开启新项目','<form id="newForm"><label class="field">研究路径<select name="path" id="pathSelect">'+paths.map(p=>'<option value="'+p.key+'" '+(p===t?'selected':'')+'>'+p.name+'</option>').join('')+'</select></label><div class="note" id="pathPreview">'+t.stages.join('　›　')+'</div>'+field('项目名称','name','','例如，课程作业中 AI 代码的验证方法')+goalPicker()+'<label class="field">我的起点<select name="baseline"><option value="0">第一次尝试，希望看一个示范</option><option value="2">已有经验，希望获得方向提示</option><option value="4">可以独立完成，直接接受评审</option></select></label><label class="field">预计完成日期（选填）<input name="due" type="date"></label><div class="actions"><button class="btn">'+ic('flag')+'创建并领取任务卡</button></div></form>');$('#newForm [name=name]').required=true}
 function practice(title,body,extra={}){state.practice.unshift({title,body,date:today(),...extra});save();closeModal();render();toast('练习记录已保存')}
 function library(filter=''){showModal('证据手册','<div class="searchbox"><input id="sourceSearch" aria-label="筛选证据" placeholder="搜索名称、页码或摘记" value="'+esc(filter)+'">'+btn('添加','addsource','plus','btn secondary small')+'</div><div id="sourceList"></div>');sourceList(filter)}
 function sourceList(q){const items=state.sources.filter(s=>(s.title+s.note+s.loc).toLowerCase().includes(q.trim().toLowerCase()));$('#sourceList').innerHTML=items.map(s=>'<article class="record"><h4>'+esc(s.title)+'</h4>'+tag(s.loc)+'<p class="sub">'+esc(s.note)+'</p></article>').join('')||'<p class="empty">没有匹配的证据。</p>'}
@@ -1647,7 +1679,7 @@ document.addEventListener('input',e=>{if(e.target.closest('#taskForm')){
 }if(e.target.id==='citationSearch')listCitations(e.target.value);if(e.target.id==='sourceSearch')sourceList(e.target.value);if(e.target.id==='globalSearch')search(e.target.value);if(e.target.closest('#alignForm')){const f=$('#alignForm'),a=f.elements.base.value,b=f.elements.result.value;if(a&&b)$('#alignDiff').textContent='复现值减去基线的差值为 '+Number((Number(b)-Number(a)).toFixed(6))+'（原指标单位）。';else $('#alignDiff').textContent='填入同一单位的数值后可查看差异。'}});
 document.addEventListener('change',e=>{if(e.target.id==='pathSelect')$('#pathPreview').textContent=pathOf(e.target.value).stages.join('　›　')});
 document.addEventListener('submit',e=>{const f=e.target;if(!(f instanceof HTMLFormElement))return;e.preventDefault();const d=Object.fromEntries(new FormData(f));switch(f.id){
- case 'newForm':{if(!d.name.trim())return toast('请输入项目名称');const p={id:uid(),name:d.name.trim(),path:d.path,baseline:Number(d.baseline),due:d.due,date:today(),step:0,records:{}};state.projects.unshift(p);save();closeModal();go('project/'+p.id);break}
+ case 'newForm':{if(!d.name.trim())return toast('请输入项目名称');const p={id:uid(),name:d.name.trim(),path:d.path,goal:learningKey(d.goal),baseline:Number(d.baseline),due:d.due,date:today(),step:0,records:{}};state.projects.unshift(p);save();closeModal();go('project/'+p.id);break}
  case 'taskForm':review();break;case 'sourceForm':state.sources.unshift({id:uid(),...d});save();library();toast('证据已加入手册');break;
  case 'alignForm':practice('结果对齐 · '+d.metric,'原文 '+d.base+' / 复现 '+d.result+' / 差值 '+Number((Number(d.result)-Number(d.base)).toFixed(6))+'\n'+d.reason);break;
  case 'transferForm':practice('迁移练习 · '+d.change,d.reason);break;

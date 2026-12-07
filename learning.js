@@ -116,3 +116,34 @@ function learningSnapshot(key,d){
     prompt:d.prompt??inquiryPrompt(key,d),reply:d.origin==='external'?d.reply:learningCases[key].suggestion,
     decision:d.decision,proof:d.proof,independent:d.independent};
 }
+
+const stageTraining={
+  A:[
+    ['frame','列出两种检索方向，各写出一个隐含假设。','从方向中选一个可回答的问题，并说明为何放弃另一个。'],
+    ['argue','为检索式建议同义词，并列出可能漏掉的文献类型。','亲自运行检索，打开论文，解释一条纳入和一条排除决定。'],
+    ['verify','对照方法段解释一个关键步骤，指出它依赖的条件。','在原文或伪代码标出该步骤，自己推演一次输入与输出。'],
+    ['argue','对综述草稿提出一种不同解释。','找出能区分两种解释的原始结果，标出目前的证据缺口。'],
+    ['argue','从听众视角指出最难相信的一句汇报结论。','选支持该句的图表，独立解释横纵轴、样本和适用范围。'],
+    ['adapt','改变汇报中的一个实验条件，再追问一次。','收起讲稿，解释原回答哪部分仍成立以及下一步怎样检验。']],
+  B:[
+    ['verify','把方法拆成输入、关键变换和输出，列出假设。','在原文定位每个步骤，手算一个小输入的预期结果。'],
+    ['verify','根据依赖和报错给出两个排查假设。','记录实际版本，做最小运行，只改一处并观察差异。'],
+    ['verify','列出原文与本机结果可能不一致的配置。','用同一划分和指标比较基线，保留命令、种子和日志位置。'],
+    ['adapt','建议一个能够区分两种解释的消融实验。','先写方向性预测，只改变一个变量，用实际结果修订解释。'],
+    ['argue','阅读报告，指出哪一条归因还缺对照。','区分已复现的观察与待验证的原因，链接相应运行记录。']],
+  C:[
+    ['frame','根据你提供的已有工作，提出一个可能的研究缺口。','查原文确认差异，将可实现的贡献写成一个可检验的问题。'],
+    ['verify','挑战实验方案，提出一个混杂因素或遗漏基线。','用对照条件解释怎样排除它，并预先写下失败标准。'],
+    ['verify','帮你列出异常结果的候选解释和所需检查。','回看原始日志，记录实际观察以及保留或排除的理由。'],
+    ['argue','标出段落中暗含因果、显著性或泛化的词。','逐项对照表格，亲自重写超出材料范围的句子。'],
+    ['adapt','用审稿人的口吻质疑最重要的一条主张。','区分可以据现有证据回应的部分与需要补做的实验。'],
+    ['argue','列出稿件中使用 AI 的环节，提示可能遗漏的披露。','回查目标刊会的作者指南，核实引用与披露，保留核查位置。']]
+};
+function trainingBrief(p,i){
+  const [key,request,own]=stageTraining[p.path][i];
+  return '<details class="stage-brief" open><summary>'+ic('compass')+' 本阶段练习 · '+abilities[key].name+'</summary><p><b>请 AI</b>　'+request+'</p><p><b>我负责</b>　'+own+'</p>'+(p.goal&&abilities[p.goal]?'<small>我的长期练习目标 · '+abilities[p.goal].name+'</small>':'')+'</details>';
+}
+function goalPicker(){
+  const key=Object.hasOwn(abilities,state.ability)?state.ability:'verify';
+  return '<label class="field">这次项目最想练的能力<select name="goal">'+Object.entries(abilities).map(([k,v])=>'<option value="'+k+'" '+(k===key?'selected':'')+'>'+v.name+'</option>').join('')+'</select></label>';
+}

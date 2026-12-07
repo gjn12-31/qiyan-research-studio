@@ -57,7 +57,7 @@ function taskPage(p, idx) {
     field('原文摘记或实验观察（选填）','excerpt',r.excerpt,'摘录支持判断的句子，或记下原始观察。',true)+
     '<label class="verify ledger-verify"><input type="checkbox" name="checked" '+(r.checked?'checked':'')+'><span>我已核对原始材料，确认这条证据支持当前判断及其适用条件。</span></label>'+btn('从手册引用','picksource','book','btn secondary small')+'</div></section>';
   const editor='<form id="taskForm" class="task-desk" data-id="'+p.id+'" data-idx="'+i+'">'+
-    '<section class="writing paper-sheet"><div class="sheet-pad">'+taskHead+related+
+    '<section class="writing paper-sheet"><div class="sheet-pad">'+taskHead+trainingBrief(p,i)+related+
     field('我的阶段产出','text',r.text,'请整理'+outputsByPath[p.path][i]+'。',true)+
     field('判断依据','reason',r.reason,'为什么这样判断？你排除了哪种解释？',true)+'</div></section>'+
     '<aside class="coach-console" id="taskCoach">'+coachingPanel(p,i,r)+'</aside>'+evidence+
