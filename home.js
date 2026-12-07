@@ -1,8 +1,9 @@
 'use strict';
 
 const observatoryChapters = [
-  ['paths', '研究路径'], ['bench', '证据实验台'], ['coaching', '教练模式'],
-  ['instruments', '科研工具'], ['journal', '研究手记']
+  ['paths','研究路径'],['focus','问题取景器'],['screen','摘要盲筛'],['bench','证据实验台'],
+  ['repeat','重复实验窗'],['fault','复现排查'],['coaching','教练模式'],['claim','主张压力测试'],
+  ['budget','时间预算'],['pitch','组会排练'],['instruments','科研工具'],['journal','研究手记']
 ];
 
 const evidenceScenes = [
@@ -75,11 +76,11 @@ function home() {
     '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div><i class="reading-progress"></i></nav>'+
     '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
     '<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div></div></section>'+
-    '<section id="bench" class="obs-section lab"><div class="obs-wrap bench-grid"><div class="bench-copy">'+chapterTitle('EVIDENCE LAB','一个高分，<br><em>够作证吗？</em>','用一段课程实验记录，走完判断、核查与迁移的过程。')+
+    focusStation()+screenStation()+'<section id="bench" class="obs-section lab"><div class="obs-wrap bench-grid"><div class="bench-copy">'+chapterTitle('EVIDENCE LAB','一个高分，<br><em>够作证吗？</em>','用一段课程实验记录，走完判断、核查与迁移的过程。')+
     '<div class="scene-select" aria-label="选择实验步骤">'+evidenceScenes.map((s,i)=>'<button type="button" data-scene="'+i+'"><span>0'+(i+1)+'</span>'+s.title+'</button>').join('')+'</div></div><div class="experiment" id="experiment"></div></div></section>'+
-    '<section id="coaching" class="obs-section night"><div class="obs-wrap coach-grid"><div>'+chapterTitle('COACHING MODES','提示逐渐退场，<br><em>判断留给你。</em>','同一个验证问题，在不同熟练度下会得到怎样的提示？')+
+    repeatStation()+faultStation()+'<section id="coaching" class="obs-section night"><div class="obs-wrap coach-grid"><div>'+chapterTitle('COACHING MODES','提示逐渐退场，<br><em>判断留给你。</em>','同一个验证问题，在不同熟练度下会得到怎样的提示？')+
     '<div class="mode-switch">'+coachingModes.map((m,i)=>'<button data-mode="'+i+'">L'+(i+1)+' · '+m.name+'</button>').join('')+'</div></div><div id="coachPreview"></div></div></section>'+
-    '<section id="instruments" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('INSTRUMENT LIBRARY','选一件顺手的研究工具','从眼前卡住的那一步开始。练习结果可以回到工作台里继续使用。')+
+    claimStation()+budgetStation()+pitchStation()+'<section id="instruments" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('INSTRUMENT LIBRARY','选一件顺手的研究工具','从眼前卡住的那一步开始。练习结果可以回到工作台里继续使用。')+
     '<div class="instrument-list">'+kit.map(([id,icon,title,desc],i)=>'<button data-act="'+id+'"><span class="instrument-icon">'+ic(icon)+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="instrument-open">'+ic('plus')+'</span></button>').join('')+'</div></div></section>'+
     '<section id="journal" class="obs-section journal"><div class="obs-wrap">'+chapterTitle('FIELD JOURNAL','把这次判断，留给下一次研究。')+
     '<div class="journal-grid"><div class="journal-card"><div class="journal-label">'+ic('flag')+' 当前项目</div>'+projectLine(p)+'</div>'+
@@ -142,6 +143,6 @@ function mountObservatory(root) {
   }
   const onScroll=()=>{if(!readFrame)readFrame=requestAnimationFrame(updateRead);};
   window.addEventListener('scroll',onScroll,{passive:true,signal});window.addEventListener('resize',onScroll,{signal});
-  setMotion();displayScene();displayMode(0);updateRead();
+  mountStations(root,signal);setMotion();displayScene();displayMode(0);updateRead();
   return ()=>{controller.abort();cancelAnimationFrame(frame);cancelAnimationFrame(readFrame);};
 }

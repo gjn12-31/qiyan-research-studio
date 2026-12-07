@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#EAF2F4"><title>启研 ResearchLaunch · 科研工作台</title><style>:root {
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#EAF2F4"><title>启研 ResearchLaunch · 科研工作台</title><style>
+:root {
   --ink:#172724; --body:#52605d; --soft:#52605d; --link:#34715a; --forest:#245c46;
   --jade:#16cf8c; --mist:#eaf2f4; --section:#f6f9f7; --paper:#fdfefc; --line:#dbe2dc;
   --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
@@ -69,7 +70,9 @@ footer{background:var(--section);margin-top:28px}
 @media(max-width:390px){.bar{gap:4px;width:calc(100% - 18px)}.nav{gap:0}.brand svg{width:22px}.brand strong{font-size:17px}.nav a{font-size:12px;padding:4px 4px}.end{gap:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(max-width:355px){.bar .brand svg{display:none}.nav{gap:0}.bar{width:calc(100% - 12px)}}
-</style><style>#observatory{background:white}
+
+</style><style>
+#observatory{background:white}
 body:has(#observatory) footer{margin-top:0}
 .obs-hero{--mx:0;--my:0;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#eaf2f4 0%,#f2f6f3 60%,#f6f7f3 100%)}
 .hero-field{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 78% 46%,#ddede680,transparent 42%)}
@@ -162,7 +165,9 @@ body:has(#observatory) footer{margin-top:0}
 .atlas-card .plate-art::before{content:"";position:absolute;left:11px;top:67%;width:101px;height:11px;border-radius:50%;background:radial-gradient(ellipse,#34695223,transparent 68%);pointer-events:none;opacity:.4;transition:opacity 180ms}
 .atlas-card:is(:hover,:focus-visible) .plate-art::before{opacity:1}
 @media(max-width:640px){.atlas-card .plate-art::before{left:2%;width:96%}}
-</style><style>.page{padding-top:18px;min-height:calc(100vh - 190px)}
+
+</style><style>
+.page{padding-top:18px;min-height:calc(100vh - 190px)}
 .pagehead{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0 20px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .pagehead h1{font-size:clamp(26px,2.7vw,32px);font-weight:580;line-height:1.3;letter-spacing:-.035em;margin:5px 0}.pagehead p{color:var(--body);font-size:15px}
 .pagehead>.btn{flex:none}.mast-copy{min-width:0;overflow-wrap:anywhere}.page .section-head .en{color:#537263}
@@ -217,8 +222,35 @@ body:has(#observatory) footer{margin-top:0}
  .task-desk{grid-template-columns:1fr;grid-template-areas:"write" "coach" "ledger" "checks";gap:12px}
  .sheet-pad,.checkpoint{padding:14px}.task-title h2{font-size:22px}.task .lead{font-size:15px}.ledger .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 }
+
+</style><style>
+.field-station{border-block-start:1px solid var(--line);background:#f6f9f7}
+.station-heading{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(18px,5vw,70px);align-items:end;margin-bottom:24px}
+.station-heading h2{font-size:clamp(27px,2.8vw,37px);line-height:1.35;font-weight:580;letter-spacing:-.035em}
+.station-heading>p,.station-inputs>p,.screen-index>p{color:var(--body);font-size:15px}
+.station-surface{border-radius:16px;border:1px solid var(--line);background:var(--paper);padding:clamp(18px,2.5vw,34px)}
+.station-columns,.screen-layout,.rehearsal{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,40px);align-items:stretch}
+.station-inputs .field:last-child{margin-bottom:0}.station-actions,.case-tabs,.station-switch{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.station-actions{margin-top:17px}.station-status:not(:empty){margin-top:9px;color:var(--forest);font-size:14px}.station-surface h3{font-size:21px}
+.station-switch button,.case-tabs button{padding:7px 13px;border:1px solid #cfddd4;border-radius:999px;font-size:14px;background:#fff}.station-switch [aria-pressed=true],.case-tabs [aria-pressed=true]{background:#245c46;color:#fff;border-color:#245c46}
+.paper-meta,.focal-copy>span,.plot-legend,.budget-lead strong,.timer-panel>span{font:500 13px/1.5 var(--mono);letter-spacing:.5px;color:#476255}
+.paper-meta{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+.focal-preview{position:relative;isolation:isolate;display:grid;place-items:center;min-height:220px;overflow:hidden;background:radial-gradient(ellipse at 50% 10%,#ecf8ee,#d6e9df);border-radius:13px;border:1px solid #b6cdc0}
+.focal-rings{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;opacity:.55}.focal-rings i{position:absolute;width:53%;aspect-ratio:1;border:1px solid #91af9e;border-radius:50%}.focal-rings i:nth-child(2){width:65%;border-style:dashed}.focal-rings i:nth-child(3){width:85%}
+.focal-copy{position:relative;width:81%;padding:17px;border-left:2px solid #58846c;background:#eff8f1eb}.focal-copy p{margin-top:7px;font-size:19px;color:#234331;overflow-wrap:anywhere}
+.station-screen,.station-fault,.station-budget{background:white}.screen-layout{grid-template-columns:1.5fr .85fr}.paper-stack{padding:18px 22px;background:#f6f7ed;border:1px solid #d6dac5;border-radius:5px}
+.paper-stack h3{margin-top:12px}.paper-stack blockquote,.claim-pair blockquote{margin:10px 0 16px;line-height:1.8;color:#354b3f}.paper-stack .station-switch{margin:10px 0}.reading-hint{color:var(--link);font-size:14px}.screen-index>div{margin:12px 0}.screen-index button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border-top:1px solid var(--line);padding:11px 5px;font-size:14px}.screen-index button[aria-pressed=true]{background:#eaf2ec}.screen-index button>span{font:500 18px var(--mono);color:var(--link)}.screen-index small{margin-left:auto}
+.plot-panel{padding:15px 19px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,#edf5f4,#f8faf7)}.run-chart{display:block;width:100%;max-height:226px}.plot-legend{font-size:12px}.station-inputs label:has(input[type=range]){display:block}.station-inputs input[type=range]{display:block;width:100%;accent-color:var(--forest);margin:12px 0;padding:0}.pair-readout{display:flex;gap:25px;margin:10px 0 17px;color:var(--body);font-size:13px}.pair-readout b{display:block;font:500 30px var(--mono);color:var(--ink)}
+.config-table{overflow-x:auto}.config-table table{border-collapse:collapse;width:100%;text-align:left}.config-table th,.config-table td{padding:10px 13px;border-bottom:1px solid var(--line);font-size:14px}.config-table thead{background:#edf3ef}.config-table td.changed{background:#deefe5;color:#204b36}.fault-controls{margin-top:19px}.fault-controls p{font-size:14px;color:var(--body)}
+.claim-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:17px 0}.claim-pair>div{border-left:2px solid #91aa9d;padding:5px 14px}.claim-pair blockquote{font-size:21px;margin:6px 0}.verdict-feedback{margin:12px 0}
+.budget-lead{display:flex;gap:22px;align-items:center;justify-content:space-between}.budget-lead .field{max-width:240px}.budget-lead strong{font-size:22px}.budget-meter{display:flex;overflow:hidden;height:26px;border-radius:9px;background:#edf1ed;margin:6px 0 18px}.budget-meter i:nth-child(1){background:#67978b}.budget-meter i:nth-child(2){background:#355f80}.budget-meter i:nth-child(3){background:#aaa279}
+.budget-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.rehearsal{grid-template-columns:.85fr 1.3fr}.timer-panel{background:#1b3b33;color:#f2f8f3;border-radius:13px;padding:23px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px}.timer-panel>span{color:#bddbca}.timer-panel output{font:500 clamp(42px,5vw,78px)/1.15 var(--mono);letter-spacing:-.08em}.timer-panel .station-switch button{background:#ffffff0c;border-color:#83a595;color:white}.pitch-notes>div{border-left:3px solid var(--line);padding:0 0 0 12px}.pitch-notes>div.speaking{border-color:#24ac76}.chapter-nav>.obs-wrap{gap:22px}
+@media(max-width:720px){.station-heading,.station-columns,.screen-layout,.rehearsal,.claim-pair{grid-template-columns:1fr;gap:15px}.station-heading{margin-bottom:16px}.station-surface{padding:15px}.station-heading h2{font-size:27px}.focal-preview{min-height:165px}.focal-copy{width:89%}.paper-stack{padding:12px}.config-table th,.config-table td{font-size:12px;padding:6px}.budget-inputs{gap:7px}.budget-inputs label,.budget-lead label{font-size:13px}.budget-lead strong{font-size:16px}.rehearsal{gap:14px}.timer-panel{padding:16px}.station-status{overflow-wrap:anywhere}.chapter-nav>.obs-wrap{gap:14px}}
+
 </style></head>
-<body><header id="head"></header><main id="app"></main><footer><div class="wrap foot"><span>启研 <i>ResearchLaunch</i></span><span>科研成长工作台 · 交互原型</span></div></footer><dialog id="modal"></dialog><div id="toast" role="status"></div><script>const paths = [
+<body><header id="head"></header><main id="app"></main><footer><div class="wrap foot"><span>启研 <i>ResearchLaunch</i></span><span>科研成长工作台 · 交互原型</span></div></footer><dialog id="modal"></dialog><div id="toast" role="status"></div><script>
+const paths = [
  {key:'A',name:'第一次组会调研',en:'LITERATURE SURVEY',icon:'book',pitch:'从模糊方向，到一场有依据的组会汇报。',stages:['澄清问题','文献检索','文献精读','撰写综述','准备汇报','模拟答辩'],aims:[
  '把导师给出的方向收窄，写出研究对象、可回答的问题和初步检索式。','比较两组关键词的检索结果，写下纳入和排除文献的理由。','用自己的话回答三个问题：作者想解决什么？用什么证据？结论在哪些条件下成立？','围绕一个分歧组织综述，比较至少两种解释，指出还缺什么证据。','为组会整理核心观点、图表和讲述顺序，给每个重要结论标出来源。','先在工具箱完成五轮模拟问答，再记录最需要修正的回答。']},
  {key:'B',name:'第一个论文复现',en:'PAPER REPLICATION',icon:'layers',pitch:'从拆解方法，到解释每一次结果偏差。',stages:['解析方法','搭建环境','结果对齐','消融验证','复现报告'],aims:[
@@ -350,9 +382,238 @@ function mountModels() {
 
 'use strict';
 
+const stationCatalog = [
+  ['focus','问题取景器','QUESTION DESIGN','把一个宽泛方向，收成一句可检验的问题。'],
+  ['screen','摘要盲筛','READING ROOM','只看方法和材料，决定哪一篇值得精读。'],
+  ['repeat','重复实验窗','REPEATABILITY','把一次高分放回多次运行里看。'],
+  ['fault','复现排查','REPLICATION DESK','两次运行的差异，先查哪一项？'],
+  ['claim','主张压力测试','CLAIM REVIEW','这句话，证据撑得住吗？'],
+  ['budget','研究时间预算','TIME BUDGET','下一次组会前，你打算怎样用这段时间？'],
+  ['pitch','90 秒组会排练','REHEARSAL','用 90 秒，讲清一次研究决定。']
+];
+const abstracts = [
+  {code:'A',text:'比较同一课程中两种预处理顺序。两次运行使用相同样本划分和随机种子，分别报告准确率，并附预处理代码。',note:'划分、变换和指标可回查，适合用于比较预处理顺序。'},
+  {code:'B',text:'汇总八门课程中学生对 AI 辅助编程的满意度。正文报告问卷均值，未收集模型或预处理流程的实验数据。',note:'材料回答的是使用体验，无法直接检验预处理顺序。'},
+  {code:'C',text:'一个跨课程分类器取得了较高准确率。附录给出样本数量和部分参数，但没有说明标准化器是在划分前还是划分后拟合。',note:'需要补查数据处理脚本，才能判断它与研究问题是否匹配。'}
+];
+const runScores=[[89.1,90.2,88.8,90.4,89.6,90.1],[94.2,88.5,89.4,89.7,88.9,90.3]];
+const configurations=[
+  {label:'样本划分',reference:'固定测试集 v2',local:'固定测试集 v2',action:'保留测试集，记录其版本和样本清单。',isolated:'固定测试集 v2'},
+  {label:'预处理',reference:'只在训练集拟合',local:'在全部样本拟合',action:'只改标准化器的拟合范围，沿用本机种子重跑，再比较同一测试集上的指标。',isolated:'只在训练集拟合'},
+  {label:'随机种子',reference:'17',local:'42',action:'只把种子改为 17，保留本机处理流程，记录指标与原运行的差值。',isolated:'17'}
+];
+const claims=[
+  {statement:'“这套预处理方法在所有课程里都有效。”',record:'只有课程 A 的一次随机划分，未在其他课程复测。',fits:0,reason:'可以报告课程 A 这次划分上的观察，推广到其他课程需要独立验证。'},
+  {statement:'“在这三组配对运行中，方法 B 的平均准确率高于 A。”',record:'同一测试集上，A 的三次结果为 88%、89%、90%，B 为 89%、90%、91%。',fits:1,reason:'均值分别是 89% 和 90%，记录支持这个限定在三组运行内的描述。'},
+  {statement:'“使用 AI 辅导导致学生分数提高。”',record:'学生自行选择是否使用辅导，数据只记录了期末成绩和使用情况。',fits:0,reason:'自选分组可能伴随基础水平等差异，现有材料只支持关联描述。'}
+];
+const stationDefaults={
+ focus:{subject:'',factor:'',metric:''},screen:{page:0},
+ repeat:{runs:1,interpretation:''},fault:{variable:1,prediction:''},
+ claim:{example:0},budget:{total:120,reading:40,testing:50,writing:30},
+ pitch:{question:'',evidence:'',boundary:''}
+};
+function stationDraft(id) {
+  state.studio??={};
+  return state.studio[id]??={...stationDefaults[id]};
+}
+function stationField(name,label,value,placeholder,area=false){
+  return field(label,name,value,placeholder,area);
+}
+function numberField(name,label,value,max){
+  return '<label class="field">'+label+'<input type="number" name="'+name+'" value="'+esc(value)+'" min="0" max="'+max+'" step="1"></label>';
+}
+function stationActions(id,label='保存到练习记录',extra=''){
+  return '<div class="station-actions"><button type="button" class="btn" data-store="'+id+'">'+ic('book')+label+'</button>'+extra+'</div><div class="station-status" role="status"></div>';
+}
+function stationSection(id,description,content){
+  const [,name,en,title]=stationCatalog.find(row=>row[0]===id);
+  return '<section id="'+id+'" class="obs-section field-station station-'+id+'"><div class="obs-wrap">'+
+    '<div class="station-heading"><div><span class="overline">'+en+' / '+name+'</span><h2>'+title+'</h2></div><p>'+description+'</p></div>'+
+    '<div class="station-surface">'+content+'</div></div></section>';
+}
+function focusQuestion(d){
+  if(![d.subject,d.factor,d.metric].every(v=>v.trim()))return '';
+  return '在'+d.subject.trim()+'中，'+d.factor.trim()+'会怎样影响'+d.metric.trim()+'？';
+}
+function focusStation(){
+  const d=stationDraft('focus');
+  return stationSection('focus','先界定研究对象、比较条件和观察指标，再带着问题启动一个项目。',
+    '<div class="station-columns"><div class="station-inputs">'+
+    stationField('subject','研究对象',d.subject,'例如，同一门课的自动评分作业')+
+    stationField('factor','要比较的条件',d.factor,'例如，划分前后拟合标准化器')+
+    stationField('metric','观察指标',d.metric,'例如，独立测试集上的准确率')+'</div>'+
+    '<div class="focal-preview"><div class="focal-rings" aria-hidden="true"><i></i><i></i><i></i></div><div class="focal-copy"><span>我的研究问题</span><p data-live="focus"></p></div></div></div>'+
+    stationActions('focus','保存研究问题','<button class="btn secondary" data-focus-project>用这个问题建项</button>'));
+}
+const decisions=['纳入精读','待补材料','排除'];
+function screenPaper(d) {
+  const i=Number(d.page),item=abstracts[i],choice=d['decision'+i];
+  return '<div class="paper-meta"><span>教学摘要 · '+item.code+'</span><span>'+String(i+1).padStart(2,'0')+' / 03</span></div>'+
+    '<h3>这份材料能回答筛选问题吗？</h3><blockquote>'+item.text+'</blockquote>'+
+    '<div class="station-switch">'+decisions.map(x=>'<button data-decision="'+x+'" aria-pressed="'+(choice===x)+'">'+x+'</button>').join('')+'</div>'+
+    stationField('reason'+i,'筛选理由',d['reason'+i]||'','记下材料中决定你取舍的那一点。')+
+    '<details class="reading-hint"><summary>对照方法提示</summary><p>'+item.note+'</p></details>';
+}
+function screenStation(){
+  const d=stationDraft('screen');
+  return stationSection('screen','筛选问题是“预处理顺序是否影响课程分类准确率”。三段摘要均为教学示例，你可以给出不同取舍。',
+    '<div class="screen-layout"><div class="paper-stack"><div id="screenPaper">'+screenPaper(d)+'</div></div><aside class="screen-index"><h3>我的筛选表</h3><div id="screenIndex"></div><p>点选任一摘要可以回看、修改理由。</p></aside></div>'+stationActions('screen','保存三篇筛选结果'));
+}
+function mean(v){return v.reduce((a,b)=>a+b,0)/v.length}
+function runPlot(n){
+  const x=i=>46+i*47,y=v=>146-(v-87)*15;
+  let shapes='';
+  for(const v of [88,90,92,94])shapes+='<line x1="40" x2="297" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#d9e6e0"/><text x="31" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+  for(let i=0;i<6;i++)shapes+='<text x="'+x(i)+'" y="165" text-anchor="middle">'+(i+1)+'</text>';
+  runScores.forEach((scores,k)=>{
+    const pts=scores.slice(0,n).map((v,i)=>x(i)+','+y(v)).join(' ');
+    const color=k?'#24684e':'#536c8c';
+    shapes+='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5" '+(k?'':'stroke-dasharray="5 4"')+'/>';
+    scores.slice(0,n).forEach((v,i)=>{shapes+= k?'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="'+color+'"/>':'<rect x="'+(x(i)-3.5)+'" y="'+(y(v)-3.5)+'" width="7" height="7" fill="'+color+'"/>';});
+  });
+  return '<svg class="run-chart" viewBox="0 0 318 183" role="img" aria-label="同一测试集上的重复实验，当前展示前 '+n+' 次运行"><g font-family="monospace" font-size="11" fill="#52605d">'+shapes+'</g></svg>';
+}
+function repeatStation(){
+  const d=stationDraft('repeat');
+  return stationSection('repeat','两个方法使用同一个测试集和相同的六个种子。按记录顺序增加运行次数，观察均值如何变化。',
+    '<div class="station-columns"><div class="plot-panel"><div class="paper-meta"><span>准确率（%）</span><span>教学数据</span></div><div id="runPlot"></div><div class="plot-legend">■ 方法 A　 ● 方法 B　 ·　 横轴为运行次序</div></div>'+
+    '<div class="station-inputs"><label class="field">纳入前 <output id="runCount">'+d.runs+'</output> 次运行<input type="range" min="1" max="6" step="1" name="runs" value="'+esc(d.runs)+'" aria-label="纳入运行次数"></label><div class="pair-readout" data-live="repeat"></div>'+
+    stationField('interpretation','我会怎样改写对模型的评价',d.interpretation,'比较单次与多次结果，说明证据的边界。',true)+'</div></div>'+stationActions('repeat','保存实验观察'));
+}
+function faultStation(){
+  const d=stationDraft('fault');
+  return stationSection('fault','原文与本机运行有两项设定不一致。选择一个变量，只改变这一项，得到下一次排查方案。',
+    '<div class="config-table"><table><thead><tr><th>实验设定</th><th>原文记录</th><th>本机记录</th><th>下一次运行</th></tr></thead><tbody>'+configurations.map((x,i)=>'<tr><th>'+x.label+'</th><td>'+x.reference+'</td><td>'+x.local+'</td><td data-config="'+i+'"></td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="station-columns fault-controls"><div><label class="field">选择要对齐的变量<select name="variable">'+configurations.map((x,i)=>'<option value="'+i+'" '+(i===Number(d.variable)?'selected':'')+'>'+x.label+'</option>').join('')+'</select></label><p data-live="fault"></p></div>'+
+    stationField('prediction','运行之前，写下预期',d.prediction,'如果差异来自这项设定，我预计会看到……',true)+'</div>'+stationActions('fault','保存排查方案'));
+}
+function claimCase(d){
+  const i=Number(d.example),c=claims[i],selected=d['verdict'+i];
+  return '<div class="claim-pair"><div><span class="overline">待审主张</span><blockquote>'+c.statement+'</blockquote></div><div><span class="overline">现有证据</span><p>'+c.record+'</p></div></div>'+
+    '<div class="station-inputs"><div class="station-switch">'+['需要收窄','证据支持'].map((x,k)=>'<button data-verdict="'+k+'" aria-pressed="'+(selected===k)+'">'+x+'</button>').join('')+'</div>'+
+    '<p class="verdict-feedback" aria-live="polite">'+(selected===undefined?'选出你的判断，再对照材料。':(selected===c.fits?'判断一致。':'再看适用范围。')+c.reason)+'</p>'+
+    stationField('rewrite'+i,'写下你愿意在组会上使用的表述',d['rewrite'+i]||'','保留必要的数据和适用条件。',true)+'</div>';
+}
+function claimStation(){
+  const d=stationDraft('claim');
+  return stationSection('claim','把结论和材料放在一起，判断是否越界，再亲手改写一遍。',
+    '<div class="case-tabs">'+['泛化边界','组内比较','因果解释'].map((s,i)=>'<button data-case="'+i+'" aria-pressed="'+(i===Number(d.example))+'">'+s+'</button>').join('')+'</div><div id="claimCase">'+claimCase(d)+'</div>'+stationActions('claim','保存当前主张评审'));
+}
+function budgetStation(){
+  const d=stationDraft('budget');
+  return stationSection('budget','用分钟分配阅读、验证和表达时间。先给最需要核查的环节留出空间，再保存安排。',
+    '<div class="budget-board"><div class="budget-lead">'+numberField('total','可用时间（分钟）',d.total,1440)+'<strong data-live="budget"></strong></div>'+
+    '<div class="budget-meter" aria-hidden="true"><i></i><i></i><i></i></div><div class="budget-inputs">'+
+    [['reading','阅读'],['testing','验证'],['writing','表达']].map(([k,s])=>numberField(k,s+'（分钟）',d[k],1440)).join('')+'</div></div>'+stationActions('budget','保存本次时间安排'));
+}
+const pitchParts=[['question','问题',20],['evidence','证据',45],['boundary','边界与下一步',25]];
+function pitchStation(){
+  const d=stationDraft('pitch');
+  return stationSection('pitch','按照问题、证据和边界排一遍讲述顺序。计时器会在下一段开始时切换提示。',
+    '<div class="rehearsal"><aside class="timer-panel"><span>本轮剩余</span><output id="pitchClock" aria-label="剩余排练时间">01:30</output><strong id="pitchPhase">问题</strong>'+
+    '<div class="station-switch"><button data-timer="toggle">开始计时</button><button data-timer="reset">重新计时</button></div></aside>'+
+    '<div class="pitch-notes">'+pitchParts.map(([key,title,seconds])=>'<div data-phase="'+key+'">'+stationField(key,title+' · '+seconds+' 秒',d[key],'写下这一段最想让听众记住的一句话。')+'</div>').join('')+'</div></div>'+stationActions('pitch','保存排练提纲'));
+}
+
+function mountStations(root, signal) {
+  const byId=id=>root.querySelector('#'+id);
+  const live=id=>root.querySelector('[data-live="'+id+'"]');
+  const d=stationDraft;
+  const timeKeys=['reading','testing','writing'];
+  let elapsed=0, started=null, tick=0;
+  function clockSeconds(){return Math.min(90,Math.floor(elapsed+(started===null?0:(Date.now()-started)/1000)));}
+  function updateClock(){
+    const seconds=clockSeconds(), left=90-seconds;
+    byId('pitchClock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+    const stage=seconds<20?0:seconds<65?1:2;
+    byId('pitchPhase').textContent=left?pitchParts[stage][1]:'排练结束';
+    root.querySelectorAll('[data-phase]').forEach((el,i)=>el.classList.toggle('speaking',i===stage&&seconds<90));
+    if(!left){stopTimer();elapsed=90;}
+    root.querySelector('[data-timer="toggle"]').textContent=started!==null?'暂停计时':seconds===90?'再练一遍':seconds?'继续计时':'开始计时';
+  }
+  function stopTimer(){if(started!==null)elapsed=Math.min(90,elapsed+(Date.now()-started)/1000);started=null;clearInterval(tick);}
+  function refresh(id){
+    const model=d(id);
+    if(id==='focus')live(id).textContent=focusQuestion(model)||'填入左侧三个条件，这里会拼出待修改的研究问题。';
+    if(id==='screen'){
+      byId('screenIndex').innerHTML=abstracts.map((s,i)=>'<button data-paper="'+i+'" aria-pressed="'+(Number(model.page)===i)+'"><span>'+s.code+'</span><b>教学摘要 '+s.code+'</b><small>'+esc(model['decision'+i]||'待读')+'</small></button>').join('');
+    }
+    if(id==='repeat'){
+      const n=Number(model.runs);byId('runCount').textContent=n;byId('runPlot').innerHTML=runPlot(n);
+      live(id).innerHTML=runScores.map((v,i)=>'<span>方法 '+(i?'B':'A')+' 均值<b>'+mean(v.slice(0,n)).toFixed(2)+'%</b></span>').join('');
+    }
+    if(id==='fault'){
+      const selected=Number(model.variable);
+      configurations.forEach((x,i)=>{const cell=root.querySelector('[data-config="'+i+'"]');cell.textContent=i===selected?x.isolated:x.local;cell.classList.toggle('changed',i===selected&&x.reference!==x.local);});
+      live(id).textContent=selected===0?'两个记录的样本划分相同。选择一项不同的设定，可以形成有区分度的排查。':configurations[selected].action;
+    }
+    if(id==='budget'){
+      const sum=timeKeys.reduce((s,k)=>s+Number(model[k]),0), total=Number(model.total),left=total-sum;
+      live(id).textContent=left<0?'超出 '+(-left)+' 分钟':'余下 '+left+' 分钟';
+      root.querySelectorAll('.budget-meter i').forEach((el,i)=>el.style.width=Math.max(0,Number(model[timeKeys[i]])/Math.max(total,sum,1)*100)+'%');
+    }
+  }
+  function report(id){
+    const m=d(id), result=(body,title)=>({body,title:title||stationCatalog.find(x=>x[0]===id)[1]});
+    if(id==='focus')return focusQuestion(m)?result(focusQuestion(m)):null;
+    if(id==='screen')return abstracts.every((a,i)=>m['decision'+i]&&m['reason'+i]?.trim())?result(abstracts.map((a,i)=>'摘要 '+a.code+'　'+m['decision'+i]+'\n'+m['reason'+i]).join('\n\n')):null;
+    if(id==='repeat'){const n=Number(m.runs);return m.interpretation.trim()?result('纳入前 '+n+' 次运行。均值 A '+mean(runScores[0].slice(0,n)).toFixed(2)+'%，B '+mean(runScores[1].slice(0,n)).toFixed(2)+'%。\n'+m.interpretation):null;}
+    if(id==='fault'){const c=configurations[Number(m.variable)];return Number(m.variable)!==0&&m.prediction.trim()?result(c.label+'　'+c.local+' → '+c.isolated+'\n验证安排　'+c.action+'\n预期　'+m.prediction):null;}
+    if(id==='claim'){const i=Number(m.example);return m['verdict'+i]!==undefined&&m['rewrite'+i]?.trim()?result(claims[i].statement+'\n材料　'+claims[i].record+'\n我的判断　'+['需要收窄','证据支持'][m['verdict'+i]]+'\n改写　'+m['rewrite'+i]):null;}
+    if(id==='budget'){
+      const valid=['total',...timeKeys].every(k=>String(m[k]).trim()!==''&&Number.isInteger(Number(m[k]))&&Number(m[k])>=0&&Number(m[k])<=1440);
+      const sum=timeKeys.reduce((a,k)=>a+Number(m[k]),0);return valid&&sum>0&&sum<=Number(m.total)?result('可用 '+m.total+' 分钟，阅读 '+m.reading+' 分钟，验证 '+m.testing+' 分钟，表达 '+m.writing+' 分钟。机动时间 '+(m.total-sum)+' 分钟。'):null;
+    }
+    if(id==='pitch')return pitchParts.every(([k])=>m[k].trim())?result(pitchParts.map(([k,n,s])=>n+'（'+s+' 秒）　'+m[k]).join('\n')+'\n本轮实际计时　'+clockSeconds()+' 秒'):null;
+  }
+  const instructions={focus:'请填全研究对象、比较条件和观察指标。',screen:'请为三段摘要逐一选择取舍并填写理由。',repeat:'请写下你对这些运行结果的解释。',fault:'请选择一项有差异的设定，并写下预期结果。',claim:'请给出判断并写下自己的表述。',budget:'请输入 0 到 1440 的整数分钟，分配至少一分钟，并控制在可用时间内。',pitch:'请为问题、证据、边界各写一句提纲。'};
+  function status(id,message){byId(id).querySelector('.station-status').textContent=message;}
+  root.addEventListener('input',e=>{
+    const section=e.target.closest('.field-station');if(!section||!e.target.name)return;
+    d(section.id)[e.target.name]=e.target.value;save();status(section.id,'');
+    if(['focus','runs','variable','budget'].includes(section.id)||['runs','variable'].includes(e.target.name))refresh(section.id);
+  },{signal});
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button'),section=b?.closest('.field-station');if(!section)return;
+    const id=section.id,m=d(id);
+    if(b.hasAttribute('data-store')){
+      const outcome=report(id);if(!outcome){status(id,instructions[id]);return;}
+      if(!state.practice.some(x=>x.station===id&&x.title===outcome.title&&x.body===outcome.body)){
+        state.practice.unshift({...outcome,station:id,date:today()});save();
+      }
+      status(id,'已保存，可在科研工具的练习记录中回看。');return;
+    }
+    if(b.hasAttribute('data-focus-project')){
+      const q=focusQuestion(m);if(!q){status(id,instructions[id]);return;}
+      newProject('A');const name=document.querySelector('#newForm [name=name]');name.value=q;name.focus();return;
+    }
+    if(b.hasAttribute('data-paper')||b.hasAttribute('data-decision')){
+      if(b.hasAttribute('data-paper'))m.page=Number(b.dataset.paper);else m['decision'+m.page]=b.dataset.decision;
+      save();byId('screenPaper').innerHTML=screenPaper(m);refresh('screen');status(id,'');
+      const dest=b.hasAttribute('data-paper')?byId('screenPaper').querySelector('[data-decision]'):byId('screenPaper').querySelector('input');dest?.focus({preventScroll:true});return;
+    }
+    if(b.hasAttribute('data-case')||b.hasAttribute('data-verdict')){
+      if(b.hasAttribute('data-case'))m.example=Number(b.dataset.case);else m['verdict'+m.example]=Number(b.dataset.verdict);
+      save();byId('claimCase').innerHTML=claimCase(m);status(id,'');
+      root.querySelectorAll('[data-case]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.case)===Number(m.example))));
+      if(b.hasAttribute('data-verdict'))byId('claimCase').querySelector('[data-verdict="'+b.dataset.verdict+'"]').focus({preventScroll:true});return;
+    }
+    if(b.dataset.timer){
+      if(b.dataset.timer==='reset'){stopTimer();elapsed=0;}else if(started!==null)stopTimer();else{if(elapsed>=90)elapsed=0;started=Date.now();tick=setInterval(updateClock,250);}
+      updateClock();
+    }
+  },{signal});
+  signal.addEventListener('abort',stopTimer,{once:true});
+  ['focus','screen','repeat','fault','budget'].forEach(refresh);updateClock();
+}
+
+'use strict';
+
 const observatoryChapters = [
-  ['paths', '研究路径'], ['bench', '证据实验台'], ['coaching', '教练模式'],
-  ['instruments', '科研工具'], ['journal', '研究手记']
+  ['paths','研究路径'],['focus','问题取景器'],['screen','摘要盲筛'],['bench','证据实验台'],
+  ['repeat','重复实验窗'],['fault','复现排查'],['coaching','教练模式'],['claim','主张压力测试'],
+  ['budget','时间预算'],['pitch','组会排练'],['instruments','科研工具'],['journal','研究手记']
 ];
 
 const evidenceScenes = [
@@ -425,11 +686,11 @@ function home() {
     '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div><i class="reading-progress"></i></nav>'+
     '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
     '<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div></div></section>'+
-    '<section id="bench" class="obs-section lab"><div class="obs-wrap bench-grid"><div class="bench-copy">'+chapterTitle('EVIDENCE LAB','一个高分，<br><em>够作证吗？</em>','用一段课程实验记录，走完判断、核查与迁移的过程。')+
+    focusStation()+screenStation()+'<section id="bench" class="obs-section lab"><div class="obs-wrap bench-grid"><div class="bench-copy">'+chapterTitle('EVIDENCE LAB','一个高分，<br><em>够作证吗？</em>','用一段课程实验记录，走完判断、核查与迁移的过程。')+
     '<div class="scene-select" aria-label="选择实验步骤">'+evidenceScenes.map((s,i)=>'<button type="button" data-scene="'+i+'"><span>0'+(i+1)+'</span>'+s.title+'</button>').join('')+'</div></div><div class="experiment" id="experiment"></div></div></section>'+
-    '<section id="coaching" class="obs-section night"><div class="obs-wrap coach-grid"><div>'+chapterTitle('COACHING MODES','提示逐渐退场，<br><em>判断留给你。</em>','同一个验证问题，在不同熟练度下会得到怎样的提示？')+
+    repeatStation()+faultStation()+'<section id="coaching" class="obs-section night"><div class="obs-wrap coach-grid"><div>'+chapterTitle('COACHING MODES','提示逐渐退场，<br><em>判断留给你。</em>','同一个验证问题，在不同熟练度下会得到怎样的提示？')+
     '<div class="mode-switch">'+coachingModes.map((m,i)=>'<button data-mode="'+i+'">L'+(i+1)+' · '+m.name+'</button>').join('')+'</div></div><div id="coachPreview"></div></div></section>'+
-    '<section id="instruments" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('INSTRUMENT LIBRARY','选一件顺手的研究工具','从眼前卡住的那一步开始。练习结果可以回到工作台里继续使用。')+
+    claimStation()+budgetStation()+pitchStation()+'<section id="instruments" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('INSTRUMENT LIBRARY','选一件顺手的研究工具','从眼前卡住的那一步开始。练习结果可以回到工作台里继续使用。')+
     '<div class="instrument-list">'+kit.map(([id,icon,title,desc],i)=>'<button data-act="'+id+'"><span class="instrument-icon">'+ic(icon)+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span><span class="instrument-open">'+ic('plus')+'</span></button>').join('')+'</div></div></section>'+
     '<section id="journal" class="obs-section journal"><div class="obs-wrap">'+chapterTitle('FIELD JOURNAL','把这次判断，留给下一次研究。')+
     '<div class="journal-grid"><div class="journal-card"><div class="journal-label">'+ic('flag')+' 当前项目</div>'+projectLine(p)+'</div>'+
@@ -492,7 +753,7 @@ function mountObservatory(root) {
   }
   const onScroll=()=>{if(!readFrame)readFrame=requestAnimationFrame(updateRead);};
   window.addEventListener('scroll',onScroll,{passive:true,signal});window.addEventListener('resize',onScroll,{signal});
-  setMotion();displayScene();displayMode(0);updateRead();
+  mountStations(root,signal);setMotion();displayScene();displayMode(0);updateRead();
   return ()=>{controller.abort();cancelAnimationFrame(frame);cancelAnimationFrame(readFrame);};
 }
 
@@ -769,4 +1030,5 @@ function render(){unmountModels?.();unmountHome?.();unmountHome=null;const [r,id
  if(active&&strip.scrollWidth>strip.clientWidth)strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-active.offsetWidth)/2;
 }drawArt();unmountModels=mountModels();startIdle()}
 window.addEventListener('hashchange',()=>{closeModal();render();window.scrollTo(0,0)});window.addEventListener('resize',drawArt);render();
+
 </script></body></html>
