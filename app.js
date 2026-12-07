@@ -134,4 +134,11 @@ function openRoute(){
   }
   if(page!=='home'||!landingAtChapter(id,mode==='resume'))window.scrollTo(0,0);
 }
+document.addEventListener('click',event=>{
+  const anchor=event.target.closest('a[href^="#home"]');
+  if(!anchor||anchor.hash!==location.hash||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  const [,id,mode]=route();
+  landingAtChapter(id||'top',mode==='resume');
+});
 window.addEventListener('hashchange',()=>{closeModal();openRoute()});window.addEventListener('resize',drawArt);openRoute();

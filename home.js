@@ -19,12 +19,14 @@ function researchMap(){
   showModal('研究地图','<div class="map-banner"><svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor">'+curves+'</g></svg><div><span>已保存练习</span><strong>'+saved.size+' <small>/ 7</small></strong></div>'+(last?btn('接着写 · '+last[1],'mapjump:'+last[0]+':resume','','map-resume'):'')+'</div><div class="map-groups">'+mapGroups.map(([name,icon,ids])=>'<section><h3>'+ic(icon)+name+'</h3>'+ids.map(id=>{const chapter=observatoryChapters.find(([key])=>key===id);return '<button data-act="mapjump:'+id+'"><span>'+chapter[1]+'</span>'+(saved.has(id)?'<span class="map-check">'+ic('check')+' 已存</span>':'<span aria-hidden="true">↗</span>')+'</button>';}).join('')+'</section>').join('')+'</div>');
 }
 function landingAtChapter(id,resume=false){
-  if(!observatoryChapters.some(([key])=>key===id))return false;
+  const chapter=observatoryChapters.some(([key])=>key===id);
+  if(!chapter&&!['about','walkthrough','gallery','top'].includes(id))return false;
   const section=document.getElementById(id);
   if(!section)return false;
+  if(chapter)exposeChapter(id);
   section.scrollIntoView({block:'start',behavior:'instant'});
   const field=resume&&Array.from(section.querySelectorAll('[name]')).find(el=>el.name===state.studioLast?.field);
-  const target=field||section.querySelector('h2');
+  const target=field||section.querySelector('h1,h2');
   if(target){if(!field)target.tabIndex=-1;target.focus({preventScroll:true});if(field)field.scrollIntoView({block:'center',behavior:'instant'});}
   return true;
 }
@@ -91,19 +93,11 @@ function practiceJournal(){
   if(!entries.length)return '';
   return '<div class="journal-card practice-journal"><div class="journal-label">'+ic('pen')+' 最近的练习手记</div>'+entries.map(item=>'<a class="journal-entry" href="#'+(item.id?'tools/record/'+esc(item.id):'tools')+'"><span><b>'+esc(item.title)+'</b><small>'+esc(item.body.split('\n')[0])+'</small></span><span>'+esc(item.date)+' ↗</span></a>').join('')+'</div>';
 }
-function home() {
+function chapterModules() {
   const p=state.projects.find(project=>!finished(project))||state.projects[0];
   const archived=allRecords().filter(o=>o.r.done).sort((a,b)=>b.r.done.localeCompare(a.r.done)||b.i-a.i);
   const recent=archived.slice(0,2).map(({p:project,i,r})=>'<a class="journal-entry" href="#project/'+project.id+'/'+i+'"><span><b>'+esc(pathOf(project).stages[i])+'</b><small>'+esc(project.name)+'</small></span><span>'+esc(r.loc)+' ↗</span></a>').join('');
-  return '<div id="observatory"><section class="obs-hero" id="top">'+
-    '<div class="hero-field"></div><div class="obs-wrap obs-hero-grid"><div class="obs-intro">'+
-    '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 科研工作台</div>'+
-    '<h1>让研究，<br>从<em>好问题</em>开始。</h1>'+
-    '<p>为第一次组会、复现与投稿而设计。<br>带着一个问题出发，把每个判断落到证据上。</p>'+
-    '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
-    '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="paths"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
-    '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap map-dock"><button class="map-trigger" data-act="researchmap">'+ic('compass')+'研究地图</button><div class="chapter-strip">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div></div><i class="reading-progress"></i></nav>'+
-    '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
+  return '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
     '<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div></div></section>'+
     focusStation()+screenStation()+'<section id="bench" class="obs-section lab"><div class="obs-wrap bench-grid"><div class="bench-copy">'+chapterTitle('EVIDENCE LAB','一个高分，<br><em>够作证吗？</em>','用一段课程实验记录，走完判断、核查与迁移的过程。')+
     '<div class="scene-select" aria-label="选择实验步骤">'+evidenceScenes.map((s,i)=>'<button type="button" data-scene="'+i+'"><span>0'+(i+1)+'</span>'+s.title+'</button>').join('')+'</div></div><div class="experiment" id="experiment"></div></div></section>'+
@@ -114,14 +108,25 @@ function home() {
     '<section id="journal" class="obs-section journal"><div class="obs-wrap">'+chapterTitle('FIELD JOURNAL','把这次判断，留给下一次研究。')+
     '<div class="journal-grid"><div class="journal-card"><div class="journal-label">'+ic('flag')+' 当前项目</div>'+projectLine(p)+'</div>'+
     '<div class="journal-card archive-card"><div class="journal-label">'+ic('book')+' 成长档案</div><h3>已归档的阶段记录 <small>'+archived.length+'</small></h3>'+recent+link('查看我的成长档案','growth','','flat')+'</div></div>'+
-    '<div id="practiceJournal">'+practiceJournal()+'</div><button class="back-top" data-jump="top">回到观测台顶部 ↑</button></div></section></div>';
+    '<div id="practiceJournal">'+practiceJournal()+'</div></div></section>';
+}
+
+function home(){
+  return '<div id="observatory"><section class="obs-hero" id="top">'+
+    '<div class="hero-field"></div><div class="obs-wrap obs-hero-grid"><div class="obs-intro">'+
+    '<div class="obs-brandline"><i></i> RESEARCHLAUNCH <span>/</span> 科研工作台</div>'+
+    '<h1>让研究，<br>从<em>好问题</em>开始。</h1>'+
+    '<p>为第一次组会、论文复现和投稿而设计。<br>选一条路径，写下判断，带着原始证据去汇报。</p>'+
+    '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
+    '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="about"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
+    welcomeDesk()+workflowTheater()+moduleGallery(chapterModules())+studyWindows()+'</div>';
 }
 
 function mountObservatory(root) {
   const controller = new AbortController(), signal = controller.signal;
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const hero = root.querySelector('.obs-hero'), motion = root.querySelector('#motionToggle');
-  let paused = motionPaused(), frame = 0, readFrame = 0, scene = 0;
+  let paused = motionPaused(), frame = 0, scene = 0;
   const replies = new Map();
   let targetX=0,targetY=0,x=0,y=0;
   function setMotion() {
@@ -159,32 +164,17 @@ function mountObservatory(root) {
       hero.classList.toggle('near-optic',b.dataset.optic==='detail');
       hero.querySelectorAll('[data-optic]').forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
     }
-    else if(b.dataset.jump){root.querySelector('#'+b.dataset.jump)?.scrollIntoView({behavior:paused?'instant':'smooth',block:'start'});}
+    else if(b.dataset.jump){landingAtChapter(b.dataset.jump);}
     else if(b.hasAttribute('data-scene')){scene=Number(b.dataset.scene);displayScene();}
     else if(b.hasAttribute('data-choice')){replies.set(scene,Number(b.dataset.choice));displayScene();root.querySelector('[data-choice="'+replies.get(scene)+'"]').focus({preventScroll:true});}
     else if(b.hasAttribute('data-next')){scene++;displayScene();root.querySelector('[data-scene="'+scene+'"]').focus({preventScroll:true});}
     else if(b.hasAttribute('data-mode'))displayMode(Number(b.dataset.mode));
   },{signal});
   document.addEventListener('qiyan-motion-change',setMotion,{signal});
-  const nav=root.querySelector('.chapter-nav'), navItems=Array.from(nav.querySelectorAll('[data-jump]'));
-  const chapterElements=observatoryChapters.map(([id])=>root.querySelector('#'+id));
-  let lastChapter=-1;
-  function updateRead(){
-    readFrame=0;
-    nav.style.setProperty('--read',String(Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))));
-    let current=-1;chapterElements.forEach((s,i)=>{if(s.getBoundingClientRect().top<Math.max(120,innerHeight*.35))current=i;});
-    navItems.forEach((b,i)=>b.setAttribute('aria-current',i===current?'location':'false'));
-    if(current!==lastChapter){
-      lastChapter=current;
-      const item=navItems[current],strip=nav.querySelector('.chapter-strip');
-      if(item){const box=item.getBoundingClientRect(),edge=strip.getBoundingClientRect();if(box.left<edge.left||box.right>edge.right)strip.scrollLeft+=box.left-edge.left-12;}
-    }
-  }
-  const onScroll=()=>{if(!readFrame)readFrame=requestAnimationFrame(updateRead);};
-  window.addEventListener('scroll',onScroll,{passive:true,signal});window.addEventListener('resize',onScroll,{signal});
+  mountShowcase(root,signal);
   const heroObserver=new IntersectionObserver(([entry])=>hero.classList.toggle('optics-idle',!entry.isIntersecting));
   heroObserver.observe(hero);
   signal.addEventListener('abort',()=>heroObserver.disconnect(),{once:true});
-  mountStations(root,signal);setMotion();displayScene();displayMode(0);updateRead();
-  return ()=>{controller.abort();cancelAnimationFrame(frame);cancelAnimationFrame(readFrame);};
+  mountStations(root,signal);setMotion();displayScene();displayMode(0);
+  return ()=>{controller.abort();cancelAnimationFrame(frame);};
 }

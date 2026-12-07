@@ -11,6 +11,8 @@ def main():
     page = (ROOT / "index.html").read_text()
     page = re.sub(r'<link rel="stylesheet" href="([\w.-]+)">',
                   lambda m: '<style>\n' + (ROOT / m[1]).read_text() + '\n</style>', page)
+    atlas = base64.b64encode((ROOT / "instruments-atlas.webp").read_bytes()).decode()
+    page = page.replace('url("instruments-atlas.webp")', f'url("data:image/webp;base64,{atlas}")')
     scripts = re.findall(r'<script defer src="([\w.-]+)"></script>', page)
     page = re.sub(r'<script defer src="[\w.-]+"></script>', '', page)
     code = '\n'.join((ROOT / script).read_text() for script in scripts)
