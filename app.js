@@ -36,7 +36,7 @@ let idleTimer;
 function entry(r){
  const d=r.dialogue,notes=r.excerpt?'<blockquote class="archive-quote">'+esc(r.excerpt)+'</blockquote>':'';
  const dialogue=d?.first?'<details class="archive-coach"><summary>教练追问 · '+(d.completed?'两轮已记录':'阶段草稿')+'</summary><strong>'+esc(d.question||'第一轮回应')+'</strong><p>'+esc(d.first)+'</p>'+(d.second?'<strong>条件变化后的调整</strong><p>'+esc(d.second)+'</p>':'')+'</details>':'';
- return '<div class="record"><h4>阶段产出</h4><p>'+esc(r.text)+'</p><h4>判断依据</h4><p>'+esc(r.reason)+'</p><p class="sub">证据 · '+esc(r.source)+' / '+esc(r.loc)+'</p>'+notes+dialogue+'</div>'}
+ return '<div class="record"><h4>阶段产出</h4><p>'+esc(r.text)+'</p><h4>判断依据</h4><p>'+esc(r.reason)+'</p><p class="sub">证据 · '+esc(r.source)+' / '+esc(r.loc)+'</p>'+notes+(r.collab?.mode?'<h4>AI 分工与取舍</h4><p>'+esc(contributionSummary(r.collab))+'</p>':'')+dialogue+'</div>'}
 
 function review(){const pending=taskDraft();if(!pending)return;const [p,i,r]=pending,checks=stageChecks(p,i,r);
 if(checks.some(x=>!x.ok)){r.tries=(r.tries||0)+1;save();$('#reviewMsg').innerHTML='<div class="note warm"><strong>还有 '+checks.filter(x=>!x.ok).length+' 项需要补充</strong><ul>'+checks.map((x,n)=>x.ok?'':'<li>'+btn(x.tip,'locate:'+n,'','missing-link')+'</li>').join('')+'</ul>'+(r.tries>=2?btn('查看阶段追问','focuscoach','spark','btn secondary small'):'')+'</div>';return}
@@ -101,14 +101,15 @@ function act(raw){const [a,b,c]=raw.split(':'),p=state.projects.find(v=>v.id===b
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el)act(el.dataset.act);if(e.target===$('#modal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 document.addEventListener('input',e=>{if(e.target.closest('#taskForm')){
  const f=e.target.form;
- if(['text','source','loc','excerpt','reason'].includes(e.target.name)&&f.elements.checked.checked){
+ if(e.target.name==='aiMode')$('#aiContribution').hidden=e.target.value!=='assisted';
+ if(['text','source','loc','excerpt','reason','aiMode','aiClaim','aiDecision'].includes(e.target.name)&&f.elements.checked.checked){
    f.elements.checked.checked=false;toast('判断或证据有更新，请重新核查');
  }
  taskDraft();clearTaskFeedback();startIdle();
 }if(e.target.id==='citationSearch')listCitations(e.target.value);if(e.target.id==='sourceSearch')sourceList(e.target.value);if(e.target.id==='globalSearch')search(e.target.value);if(e.target.closest('#alignForm')){const f=$('#alignForm'),a=f.elements.base.value,b=f.elements.result.value;if(a&&b)$('#alignDiff').textContent='复现值减去基线的差值为 '+Number((Number(b)-Number(a)).toFixed(6))+'（原指标单位）。';else $('#alignDiff').textContent='填入同一单位的数值后可查看差异。'}});
 document.addEventListener('change',e=>{if(e.target.id==='pathSelect')$('#pathPreview').textContent=pathOf(e.target.value).stages.join('　›　')});
 document.addEventListener('submit',e=>{const f=e.target;if(!(f instanceof HTMLFormElement))return;e.preventDefault();const d=Object.fromEntries(new FormData(f));switch(f.id){
- case 'newForm':{if(!d.name.trim())return toast('请输入项目名称');const p={id:uid(),name:d.name.trim(),path:d.path,goal:learningKey(d.goal),baseline:Number(d.baseline),due:d.due,date:today(),step:0,records:{}};state.projects.unshift(p);save();closeModal();go('project/'+p.id);break}
+ case 'newForm':{if(!d.name.trim())return toast('请输入项目名称');const p={id:uid(),name:d.name.trim(),path:d.path,trainingVersion:1,goal:learningKey(d.goal),baseline:Number(d.baseline),due:d.due,date:today(),step:0,records:{}};state.projects.unshift(p);save();closeModal();go('project/'+p.id);break}
  case 'taskForm':review();break;case 'sourceForm':state.sources.unshift({id:uid(),...d});save();library();toast('证据已加入手册');break;
  case 'alignForm':practice('结果对齐 · '+d.metric,'原文 '+d.base+' / 复现 '+d.result+' / 差值 '+Number((Number(d.result)-Number(d.base)).toFixed(6))+'\n'+d.reason);break;
  case 'transferForm':practice('迁移练习 · '+d.change,d.reason);break;

@@ -9,6 +9,7 @@ function stageChecks(p, i, r) {
       tip: '在本任务中完成五轮模拟答辩，再提交检查点。'
     });
   }
+  if(p.trainingVersion||r?.collab?.mode)checks.push({name:'AI 分工与取舍',ok:contributionCheck(r?.collab),tip:'说明是否借助 AI；若参考了建议，记录建议和你的处理。',field:!r?.collab?.mode?'aiMode':r.collab.mode==='solo'?'aiMode':!r.collab.claim?.trim()?'aiClaim':'aiDecision'});
   return checks;
 }
 
@@ -59,7 +60,7 @@ function taskPage(p, idx) {
   const editor='<form id="taskForm" class="task-desk" data-id="'+p.id+'" data-idx="'+i+'">'+
     '<section class="writing paper-sheet"><div class="sheet-pad">'+taskHead+trainingBrief(p,i)+related+
     field('我的阶段产出','text',r.text,'请整理'+outputsByPath[p.path][i]+'。',true)+
-    field('判断依据','reason',r.reason,'为什么这样判断？你排除了哪种解释？',true)+'</div></section>'+
+    contributionFields(r)+field('判断依据','reason',r.reason,'你为何采纳、修改或拒绝这条建议？独立完成时，解释你排除了哪种可能。',true)+'</div></section>'+
     '<aside class="coach-console" id="taskCoach">'+coachingPanel(p,i,r)+'</aside>'+evidence+
     '<section class="checkpoint paper-sheet"><div id="readiness">'+checkpointPanel(stageChecks(p,i,r))+'</div>'+
     '<div class="task-submit"><div class="form-note">输入自动保存在本机。检查点按本地量规核对记录。</div><div id="reviewMsg" aria-live="polite"></div>'+
@@ -78,6 +79,7 @@ function recordDraft() {
   const previous=p.records[i]||{}, fd=new FormData(f);
   const r={...previous, text:fd.get('text'),reason:fd.get('reason'),source:fd.get('source'),loc:fd.get('loc'),
     excerpt:fd.get('excerpt'),checked:fd.has('checked')};
+  r.collab={mode:fd.get('aiMode'),claim:fd.get('aiClaim'),decision:fd.get('aiDecision')};
   if(fd.has('coachAnswer')) {
     r.dialogue={...previous.dialogue};
     r.dialogue[r.dialogue.advanced?'second':'first']=fd.get('coachAnswer');
@@ -120,7 +122,12 @@ function advanceTaskCoach() {
 function locateCheck(n) {
   const f=$('#taskForm');if(!f)return;
   const name=['text','reason',f.elements.source.value.trim()?'loc':'source','checked'][n];
-  if(!name){f.querySelector('[data-act^="defense:"]')?.focus();return;}
+  if(!name){
+    const p=state.projects.find(item=>item.id===f.dataset.id),i=Number(f.dataset.idx);
+    const target=stageChecks(p,i,p.records[i]||{})[n]?.field;
+    if(target)f.elements[target]?.focus();else f.querySelector('[data-act^="defense:"]')?.focus();
+    return;
+  }
   f.elements[name].focus();
 }
 

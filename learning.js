@@ -147,3 +147,18 @@ function goalPicker(){
   const key=Object.hasOwn(abilities,state.ability)?state.ability:'verify';
   return '<label class="field">这次项目最想练的能力<select name="goal">'+Object.entries(abilities).map(([k,v])=>'<option value="'+k+'" '+(k===key?'selected':'')+'>'+v.name+'</option>').join('')+'</select></label>';
 }
+
+function contributionFields(r){
+  const c=r.collab||{};
+  return '<div class="contribution"><label class="field">这一步怎样使用了 AI？<select name="aiMode"><option value="">选择本次实际情况</option><option value="assisted" '+(c.mode==='assisted'?'selected':'')+'>我参考了 AI 的建议</option><option value="solo" '+(c.mode==='solo'?'selected':'')+'>这一步我独立完成</option></select></label><div id="aiContribution" '+(c.mode==='assisted'?'':'hidden')+'>'+
+    field('AI 提出的具体建议','aiClaim',c.claim,'写下原话或准确转述。',true)+'<label class="field">我的处理<select name="aiDecision"><option value="">选择实际决定</option>'+['采纳','修改','拒绝','暂缓'].map(v=>'<option '+(v===c.decision?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div></div>';
+}
+function contributionCheck(c){
+  if(c?.mode==='solo')return true;
+  return c?.mode==='assisted'&&!!c.claim?.trim()&&!!c.decision;
+}
+function contributionSummary(c){
+  if(c?.mode==='solo')return '此阶段独立完成';
+  if(c?.mode==='assisted')return 'AI 建议　'+(c.claim||'尚未记录')+'\n我的处理　'+(c.decision||'待决定');
+  return '';
+}
