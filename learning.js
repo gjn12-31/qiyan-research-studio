@@ -34,9 +34,10 @@ function learningDraft(key){
 }
 function learningPage(id){
   const key=learningKey(id),item=learningCases[key],draft=learningDraft(key);
+  if(draft.transferred)return transferPage(key,draft);
   return '<div id="learnDesk" data-case="'+key+'" class="wrap page learn-page">'+pageHead(item.course,item.title,'本次练习 · '+abilities[key].name,link('换一项能力','home/abilities','compass','btn secondary small'))+
     '<div class="learn-layout"><aside class="learn-source panel"><span class="overline">原始材料 · 教学案例</span><h2>'+item.source+'</h2><pre>'+esc(item.material)+'</pre></aside><section class="learn-work panel"><h2>先留下你的判断</h2><p>'+item.ask+'</p>'+
-    (draft.revealed?'<blockquote>'+esc(draft.prediction)+'</blockquote>'+aiExchange(key,draft):
+    (draft.revealed?'<blockquote>'+esc(draft.prediction)+'</blockquote>'+aiExchange(key,draft)+'<button class="btn" data-learn="transfer">完成对照，换条件独立试一次</button>':
       field('我的预期与理由','prediction',draft.prediction,'先给出自己的判断，再打开建议。',true)+'<button class="btn" data-learn="reveal">记录判断，查看 AI 建议</button>')+
     '<p role="status" class="learn-status"></p></section></div></div>';
 }
@@ -53,7 +54,15 @@ document.addEventListener('click',event=>{
   if(button.dataset.learn==='reveal'){
     if(!draft.prediction.trim()){status.textContent='先写下一项预期或一个不确定的地方。';desk.querySelector('[name=prediction]').focus();return;}
     draft.revealed=true;save();showLearnStep();
-  }
+  }else if(button.dataset.learn==='transfer'){
+    if(!validExchange(draft)){status.textContent='请补齐 AI 建议来源、你的处置和核查理由。';return;}
+    draft.transferred=true;save();showLearnStep();
+  }else if(button.dataset.learn==='archive'){
+    if(!draft.independent?.trim()){status.textContent='请先写下你在新条件下的处理与理由。';return;}
+    if(!draft.archived){const record=learningSnapshot(key,draft);(state.learningRecords??=[]).unshift(record);draft.archived=record.id;save();}
+    showLearnStep();
+  }else if(button.dataset.learn==='again'&&draft.archived){delete state.learningDrafts[key];save();render();document.querySelector('[name=prediction]').focus();}
+
 });
 
 function inquiryPrompt(key,draft){
@@ -83,3 +92,27 @@ document.addEventListener('click',async event=>{
   try{await navigator.clipboard.writeText(area.value);status.textContent='提问已复制，可粘贴到常用的 AI 工具中。';}
   catch{area.focus();area.select();status.textContent='提问已选中，可使用系统复制操作。';}
 });
+
+const transferCases={
+  frame:['换成冷启动读取','新测量显示，缓存开启时首次读取 18 ms，关闭时 11 ms；连续读取的结果沿用原记录。','如果要向组会介绍缓存的作用，你会怎样重新界定问题和比较条件？','可以把首次与稳态读取分开报告，再控制请求顺序和数据规模。'],
+  verify:['换成有重复学生的作业','同一学生提交多次作业。修正标准化顺序后，行级随机划分仍可能让同一学生出现在训练集和测试集。目标是预测新生的作业表现。','写出新的划分单位，以及一项能验证训练和测试彼此独立的检查。','可按学生标识分组划分，检查两组标识的交集，并只用训练集拟合变换。'],
+  argue:['换一门课程复测','课程 B 的三次配对结果：A 为 87%、88%、89%；B 为 86%、88%、87%。','把两门课程的观察合成一句你愿意在论文里负责的结论。','课程 A 中 B 的均值较高，课程 B 中较低。应分别报告条件与波动，再讨论可能原因。'],
+  adapt:['换成严格大于','新契约要求返回第一个 > t 的位置；输入仍为 [2, 4, 4, 9]，t = 4。','给出新下标。当中点等于 t 时，怎样移动边界？再给一个能区分两种契约的测试。','期望下标为 3。等于 t 时应继续向右；全等于 t 的数组能验证返回数组长度的分支。']
+};
+function transferPage(key,d){
+  const [title,material,question,example]=transferCases[key],archived=d.archived;
+  return '<div id="learnDesk" data-case="'+key+'" class="wrap page learn-page">'+pageHead('独立迁移 · '+abilities[key].name,title,archived?'已归档，可对照两次判断并回看使用过的 AI 建议。':'先把上一轮提示收起来，独立回答这个改变了条件的问题。')+
+    '<div class="learn-layout"><aside class="learn-source panel"><h2>新的条件</h2><pre>'+esc(material)+'</pre></aside><section class="learn-work panel"><h2 id="learnStep" tabindex="-1">'+(archived?'已归档的独立回答':'现在由你判断')+'</h2><p>'+question+'</p>'+
+    (archived?'<blockquote>'+esc(d.independent)+'</blockquote><details><summary>对照一种可行的解释</summary><p>'+example+'</p></details><div class="actions">'+link('查看成长档案','growth','book','btn')+'<button class="btn secondary" data-learn="again">再练一轮</button></div>':
+      field('新判断、理由和检验方法','independent',d.independent,'独立写下你的处理和理由。',true)+'<button class="btn" data-learn="archive">归档本轮能力练习</button>')+
+    '<p role="status" class="learn-status"></p></section></div></div>';
+}
+function validExchange(d){
+  return d.decision&&d.proof?.trim()&&(d.origin!=='external'||(d.model?.trim()&&d.reply?.trim()));
+}
+function learningSnapshot(key,d){
+  return {id:uid(),date:today(),key,source:learningCases[key].source,prediction:d.prediction,
+    origin:d.origin==='external'?'external':'sample',model:d.origin==='external'?d.model:'离线教学样例',
+    prompt:d.prompt??inquiryPrompt(key,d),reply:d.origin==='external'?d.reply:learningCases[key].suggestion,
+    decision:d.decision,proof:d.proof,independent:d.independent};
+}
