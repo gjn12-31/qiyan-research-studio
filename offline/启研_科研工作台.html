@@ -942,7 +942,7 @@ function learningPage(id){
   const key=learningKey(id),item=learningCases[key],draft=learningDraft(key);
   return '<div id="learnDesk" data-case="'+key+'" class="wrap page learn-page">'+pageHead(item.course,item.title,'本次练习 · '+abilities[key].name,link('换一项能力','home/abilities','compass','btn secondary small'))+
     '<div class="learn-layout"><aside class="learn-source panel"><span class="overline">原始材料 · 教学案例</span><h2>'+item.source+'</h2><pre>'+esc(item.material)+'</pre></aside><section class="learn-work panel"><h2>先留下你的判断</h2><p>'+item.ask+'</p>'+
-    (draft.revealed?'<blockquote>'+esc(draft.prediction)+'</blockquote><h2 tabindex="-1" id="learnStep">对照 AI 建议</h2><p class="form-note">以下为离线教学样例，请根据原始材料判断。</p><blockquote>'+esc(item.suggestion)+'</blockquote><p>'+item.probe+'</p>':
+    (draft.revealed?'<blockquote>'+esc(draft.prediction)+'</blockquote>'+aiExchange(key,draft):
       field('我的预期与理由','prediction',draft.prediction,'先给出自己的判断，再打开建议。',true)+'<button class="btn" data-learn="reveal">记录判断，查看 AI 建议</button>')+
     '<p role="status" class="learn-status"></p></section></div></div>';
 }
@@ -960,6 +960,34 @@ document.addEventListener('click',event=>{
     if(!draft.prediction.trim()){status.textContent='先写下一项预期或一个不确定的地方。';desk.querySelector('[name=prediction]').focus();return;}
     draft.revealed=true;save();showLearnStep();
   }
+});
+
+function inquiryPrompt(key,draft){
+  const c=learningCases[key];
+  return ['我在练习'+abilities[key].name+'。',c.source,c.material,'我的初步判断：'+draft.prediction,
+    '请指出我判断中最需要核查的一个假设，给出一个可能的反例，并问我怎样验证。请区分材料中已有的事实和仍需验证的推测。'].join('\n\n');
+}
+function sourceEditor(key,d){
+  if(d.origin==='external')return field('使用的 AI 工具或模型','model',d.model,'填实际使用的工具名称')+field('带回这次对话中的原始建议','reply',d.reply,'粘贴与这次判断有关的原话。',true);
+  return '<p class="form-note">预设 AI 回答 · 教学样例</p><blockquote>'+esc(learningCases[key].suggestion)+'</blockquote>';
+}
+function aiExchange(key,d){
+  const c=learningCases[key];
+  return '<h2 id="learnStep" tabindex="-1">对照 AI 建议</h2><details class="learn-prompt"><summary>准备发给 AI 的问题</summary><p>把自己的判断和材料一起交给常用 AI，让它提出反例或核查线索。</p>'+
+    '<label class="field">可编辑的提问<textarea name="prompt" rows="6">'+esc(d.prompt??inquiryPrompt(key,d))+'</textarea></label><button type="button" data-copy-inquiry class="btn secondary small">复制提问</button></details>'+
+    '<label class="field">建议来源<select name="origin"><option value="sample">使用离线教学样例</option><option value="external" '+(d.origin==='external'?'selected':'')+'>使用我自己的 AI 对话</option></select></label><div id="exchangeSource">'+sourceEditor(key,d)+'</div><p>'+c.probe+'</p>'+
+    '<label class="field">我的处置<select name="decision"><option value="">选择处置方式</option>'+['采纳','修改','拒绝','暂缓'].map(v=>'<option '+(v===d.decision?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+field('核查位置、发现与理由','proof',d.proof,'在哪行代码、哪张表或哪个测试中查到了什么？',true);
+}
+document.addEventListener('change',event=>{
+  const desk=event.target.closest('#learnDesk');if(!desk||event.target.name!=='origin')return;
+  const key=desk.dataset.case,d=learningDraft(key);d.origin=event.target.value;save();
+  document.getElementById('exchangeSource').innerHTML=sourceEditor(key,d);
+});
+document.addEventListener('click',async event=>{
+  const copy=event.target.closest('[data-copy-inquiry]');if(!copy)return;
+  const desk=copy.closest('#learnDesk'),area=desk.querySelector('[name=prompt]'),status=desk.querySelector('.learn-status');
+  try{await navigator.clipboard.writeText(area.value);status.textContent='提问已复制，可粘贴到常用的 AI 工具中。';}
+  catch{area.focus();area.select();status.textContent='提问已选中，可使用系统复制操作。';}
 });
 
 'use strict';
