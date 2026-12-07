@@ -50,7 +50,7 @@ const kit=[
  ['transfer','compass','迁移练习','改变一个条件，重新判断原方法是否适用。','A'],
  ['reviewlog','shield','主张与证据','逐项查看项目中的主张、来源与核查状态。','B']
 ];
-function toolsPage(){return '<div class="wrap page instrument-page">'+pageHead('RESEARCH TOOLKIT','科研工具','围绕当前任务，选择一次核查、一次对照或一轮追问。')+sectionHead('选择工具','INSTRUMENTS')+'<div class="tools">'+kit.map(([a,k,n,s,c])=>'<button class="card tool '+c+'" data-act="'+a+'"><span class="instrument-face" aria-hidden="true"><span class="symbol">'+ic(k)+'</span></span><h3>'+n+'</h3><p>'+s+'</p></button>').join('')+'</div><section class="section">'+sectionHead('首页练习','FIELD STATIONS')+'<div class="station-links">'+stationCatalog.map(([id,n])=>link(n+' ↗','home/'+id,'','')).join('')+'</div></section><section class="section">'+sectionHead('练习记录','PRACTICE LOG')+'<div class="panel">'+(state.practice.length?state.practice.map(v=>'<details class="record"><summary>'+esc(v.title)+' · '+esc(v.date)+'</summary><p>'+esc(v.body)+'</p></details>').join(''):'<p class="muted">完成一次模拟组会、结果对齐或迁移练习后，可以在这里回看。</p>')+'</div></section></div>'}
+function toolsPage(){return '<div class="wrap page instrument-page">'+pageHead('RESEARCH TOOLKIT','科研工具','围绕当前任务，选择一次核查、一次对照或一轮追问。')+sectionHead('选择工具','INSTRUMENTS')+'<div class="tools">'+kit.map(([a,k,n,s,c])=>'<button class="card tool '+c+'" data-act="'+a+'"><span class="instrument-face" aria-hidden="true"><span class="symbol">'+ic(k)+'</span></span><h3>'+n+'</h3><p>'+s+'</p></button>').join('')+'</div><section class="section">'+sectionHead('首页练习','FIELD STATIONS')+'<div class="station-links">'+stationCatalog.map(([id,n])=>link(n+' ↗','home/'+id,'','')).join('')+'</div></section><section class="section">'+sectionHead('练习记录','PRACTICE LOG')+'<div class="panel">'+(state.practice.length?state.practice.map(v=>'<details class="record"'+(v.id?' data-practice-id="'+esc(v.id)+'"':'')+'><summary>'+esc(v.title)+' · '+esc(v.date)+'</summary><p>'+esc(v.body)+'</p></details>').join(''):'<p class="muted">完成一次模拟组会、结果对齐或迁移练习后，可以在这里回看。</p>')+'</div></section></div>'}
 const allRecords=()=>state.projects.flatMap(p=>Object.entries(p.records).map(([n,r])=>({p,i:Number(n),r})));
 function radar(){const pts=skills.map((x,i)=>{const a=i*Math.PI/3-Math.PI/2;return [Math.cos(a),Math.sin(a)]});const categories=[[0],[1,2],[1,2,3],[3,4,5],[0,4,5],[2,3,5]],counts=categories.map(c=>allRecords().filter(o=>o.r.done&&c.includes(o.i)).length);const poly=(rad)=>pts.map(([x,y],i)=>(170+x*rad(i))+','+(140+y*rad(i))).join(' ');return '<svg class="radar" viewBox="0 0 340 280" role="img" aria-label="'+esc(skills.map((s,i)=>s+' '+counts[i]+' 条').join('，'))+'">'+[1,2,3,4].map(v=>'<polygon points="'+poly(()=>v*24)+'" fill="'+(v===1?'#F6F9F7':'none')+'" stroke="#DBE2DC"/>').join('')+pts.map(([x,y])=>'<path d="M170 140l'+x*96+' '+y*96+'" stroke="#DBE2DC"/>').join('')+'<polygon points="'+poly(i=>Math.min(4,counts[i])*24)+'" fill="#16cf8c42" stroke="#34715A" stroke-width="2"/>'+pts.map(([x,y],i)=>'<text x="'+(170+x*125)+'" y="'+(145+y*117)+'" text-anchor="middle" fill="#52605D" font-family="sans-serif" font-size="12">'+skills[i]+'</text>').join('')+'</svg>'}
 let growthTab='判断日志';
@@ -128,6 +128,10 @@ function render(){unmountModels?.();unmountHome?.();unmountHome=null;const [r,id
 function openRoute(){
   render();
   const [page,id,mode]=route();
+  if(page==='tools'&&id==='record'){
+    const entry=$$('[data-practice-id]').find(el=>el.dataset.practiceId===mode);
+    if(entry){entry.open=true;entry.scrollIntoView({block:'center',behavior:'instant'});entry.querySelector('summary').focus({preventScroll:true});return;}
+  }
   if(page!=='home'||!landingAtChapter(id,mode==='resume'))window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{closeModal();openRoute()});window.addEventListener('resize',drawArt);openRoute();

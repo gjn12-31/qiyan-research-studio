@@ -299,6 +299,9 @@ body:has(#observatory) footer{margin-top:0}
 .station-links{display:flex;flex-wrap:wrap;gap:8px}.station-links a{display:inline-flex;align-items:center;padding:8px 15px;border:1px solid #c7d9cd;border-radius:30px;color:#275c45;background:#f6faf6}.station-links a:hover{background:#e6f2e9}
 @media(max-width:640px){.chapter-nav>.map-dock{gap:6px}.chapter-nav .map-trigger{font-size:12px;padding-inline:2px 9px}.chapter-strip{gap:13px}.map-groups{gap:7px}.map-groups section{padding:9px}.map-groups button{font-size:13px;min-height:40px}.map-banner{padding:12px}.map-resume{max-width:62%}}
 
+.raw-runs{margin-top:11px;padding-top:9px;border-top:1px solid #c7d7d4;font-size:14px}.raw-runs summary{cursor:pointer;color:#2e604e}.raw-runs table{width:100%;border-collapse:collapse;font:13px/1.65 var(--mono);text-align:right;margin:8px 0 0}.raw-runs th,.raw-runs td{padding:3px 7px;border-bottom:1px solid #ceded7}.raw-runs th:first-child{text-align:left}
+.station-status .flat{font-weight:600;margin-inline-start:9px}.practice-journal{margin-top:12px}.practice-journal .journal-entry small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
 </style></head>
 <body><header id="head"></header><main id="app"></main><footer><div class="wrap foot"><span>启研 <i>ResearchLaunch</i></span><span>科研成长工作台 · 交互原型</span></div></footer><dialog id="modal"></dialog><div id="toast" role="status"></div><script>
 const paths = [
@@ -637,7 +640,7 @@ function runPlot(n){
 function repeatStation(){
   const d=stationDraft('repeat');
   return stationSection('repeat','两个方法使用同一个测试集和相同的六个种子。按记录顺序增加运行次数，观察均值如何变化。',
-    '<div class="station-columns"><div class="plot-panel"><div class="paper-meta"><span>准确率（%）</span><span>教学数据</span></div><div id="runPlot"></div><div class="plot-legend">■ 方法 A　 ● 方法 B　 ·　 横轴为运行次序</div></div>'+
+    '<div class="station-columns"><div class="plot-panel"><div class="paper-meta"><span>准确率（%）</span><span>教学数据</span></div><div id="runPlot"></div><div class="plot-legend">■ 方法 A　 ● 方法 B　 ·　 横轴为运行次序</div><details class="raw-runs"><summary>查看纳入的原始数值</summary><table><thead><tr><th>运行</th><th>方法 A</th><th>方法 B</th></tr></thead><tbody id="runRows"></tbody></table></details></div>'+
     '<div class="station-inputs"><label class="field">纳入前 <output id="runCount">'+d.runs+'</output> 次运行<input type="range" min="1" max="6" step="1" name="runs" value="'+esc(d.runs)+'" aria-label="纳入运行次数"></label><div class="pair-readout" data-live="repeat"></div>'+
     stationField('interpretation','我会怎样改写对模型的评价',d.interpretation,'比较单次与多次结果，说明证据的边界。',true)+'</div></div>'+stationActions('repeat','保存实验观察'));
 }
@@ -681,7 +684,9 @@ function mountStations(root, signal) {
   const live=id=>root.querySelector('[data-live="'+id+'"]');
   const d=stationDraft;
   const timeKeys=['reading','testing','writing'];
-  let elapsed=0, started=null, tick=0;
+  const rehearsal=d('pitch');
+  let elapsed=Number(rehearsal.elapsed)||0, started=rehearsal.started??null, tick=0;
+  function rememberClock(){rehearsal.elapsed=elapsed;rehearsal.started=started;save();}
   function clockSeconds(){return Math.min(90,Math.floor(elapsed+(started===null?0:(Date.now()-started)/1000)));}
   function updateClock(){
     const seconds=clockSeconds(), left=90-seconds;
@@ -689,18 +694,19 @@ function mountStations(root, signal) {
     const stage=seconds<20?0:seconds<65?1:2;
     byId('pitchPhase').textContent=left?pitchParts[stage][1]:'排练结束';
     root.querySelectorAll('[data-phase]').forEach((el,i)=>el.classList.toggle('speaking',i===stage&&seconds<90));
-    if(!left){stopTimer();elapsed=90;}
+    if(!left&&started!==null){stopTimer();elapsed=90;rememberClock();}
     root.querySelector('[data-timer="toggle"]').textContent=started!==null?'暂停计时':seconds===90?'再练一遍':seconds?'继续计时':'开始计时';
   }
   function stopTimer(){if(started!==null)elapsed=Math.min(90,elapsed+(Date.now()-started)/1000);started=null;clearInterval(tick);}
   function refresh(id){
     const model=d(id);
-    if(id==='focus')live(id).textContent=focusQuestion(model)||'填入左侧三个条件，这里会拼出待修改的研究问题。';
+    if(id==='focus')live(id).textContent=focusQuestion(model)||'填入三个条件，这里会拼出待修改的研究问题。';
     if(id==='screen'){
       byId('screenIndex').innerHTML=abstracts.map((s,i)=>'<button data-paper="'+i+'" aria-pressed="'+(Number(model.page)===i)+'"><span>'+s.code+'</span><b>教学摘要 '+s.code+'</b><small>'+esc(model['decision'+i]||'待读')+'</small></button>').join('');
     }
     if(id==='repeat'){
       const n=Number(model.runs);byId('runCount').textContent=n;byId('runPlot').innerHTML=runPlot(n);
+      byId('runRows').innerHTML=runScores[0].slice(0,n).map((value,i)=>'<tr><th scope="row">'+(i+1)+'</th><td>'+value.toFixed(1)+'%</td><td>'+runScores[1][i].toFixed(1)+'%</td></tr>').join('');
       live(id).innerHTML=runScores.map((v,i)=>'<span>方法 '+(i?'B':'A')+' 均值<b>'+mean(v.slice(0,n)).toFixed(2)+'%</b></span>').join('');
     }
     if(id==='fault'){
@@ -718,7 +724,13 @@ function mountStations(root, signal) {
     const m=d(id), result=(body,title)=>({body,title:title||stationCatalog.find(x=>x[0]===id)[1]});
     if(id==='focus')return focusQuestion(m)?result(focusQuestion(m)):null;
     if(id==='screen')return abstracts.every((a,i)=>m['decision'+i]&&m['reason'+i]?.trim())?result(abstracts.map((a,i)=>'摘要 '+a.code+'　'+m['decision'+i]+'\n'+m['reason'+i]).join('\n\n')):null;
-    if(id==='repeat'){const n=Number(m.runs);return m.interpretation.trim()?result('纳入前 '+n+' 次运行。均值 A '+mean(runScores[0].slice(0,n)).toFixed(2)+'%，B '+mean(runScores[1].slice(0,n)).toFixed(2)+'%。\n'+m.interpretation):null;}
+    if(id==='repeat'){
+      const n=Number(m.runs);
+      if(!m.interpretation.trim())return null;
+      const rows=runScores[0].slice(0,n).map((v,i)=>'第 '+(i+1)+' 次　A '+v.toFixed(1)+'% ／ B '+runScores[1][i].toFixed(1)+'%');
+      const averages='均值 A '+mean(runScores[0].slice(0,n)).toFixed(2)+'%，B '+mean(runScores[1].slice(0,n)).toFixed(2)+'%。';
+      return result(['同一测试集，前 '+n+' 次配对运行。'+averages,...rows,m.interpretation].join('\n'));
+    }
     if(id==='fault'){const c=configurations[Number(m.variable)];return Number(m.variable)!==0&&m.prediction.trim()?result(c.label+'　'+c.local+' → '+c.isolated+'\n验证安排　'+c.action+'\n预期　'+m.prediction):null;}
     if(id==='claim'){const i=Number(m.example);return m['verdict'+i]!==undefined&&m['rewrite'+i]?.trim()?result(claims[i].statement+'\n材料　'+claims[i].record+'\n我的判断　'+['需要收窄','证据支持'][m['verdict'+i]]+'\n改写　'+m['rewrite'+i]):null;}
     if(id==='budget'){
@@ -738,12 +750,27 @@ function mountStations(root, signal) {
   root.addEventListener('click',e=>{
     const b=e.target.closest('button'),section=b?.closest('.field-station');if(!section)return;
     const id=section.id,m=d(id);
+    if(!b.hasAttribute('data-store')&&state.studioLast?.id!==id){state.studioLast={id};save();}
     if(b.hasAttribute('data-store')){
-      const outcome=report(id);if(!outcome){status(id,instructions[id]);return;}
-      if(!state.practice.some(x=>x.station===id&&x.title===outcome.title&&x.body===outcome.body)){
-        state.practice.unshift({...outcome,station:id,date:today()});save();
+      const outcome=report(id);
+      if(!outcome){
+        status(id,instructions[id]);
+        if(id==='screen'){
+          const missing=abstracts.findIndex((a,i)=>!m['decision'+i]||!m['reason'+i]?.trim());
+          const jump=document.createElement('button');jump.className='flat';jump.dataset.paper=missing;
+          jump.textContent='补写摘要 '+abstracts[missing].code;byId(id).querySelector('.station-status').append(jump);
+        }
+        return;
       }
-      status(id,'已保存，可在科研工具的练习记录中回看。');return;
+      let record=state.practice.find(x=>x.station===id&&x.title===outcome.title&&x.body===outcome.body);
+      if(!record){record={...outcome,station:id,date:today()};state.practice.unshift(record);}
+      record.id??=uid();
+      if(state.studioLast?.id!==id)state.studioLast={id};
+      save();
+      status(id,'已保存到练习记录。');
+      byId(id).querySelector('.station-status').insertAdjacentHTML('beforeend',link('打开这条记录 ↗','tools/record/'+record.id,'','flat'));
+      byId('practiceJournal').innerHTML=practiceJournal();
+      return;
     }
     if(b.hasAttribute('data-focus-project')){
       const q=focusQuestion(m);if(!q){status(id,instructions[id]);return;}
@@ -762,10 +789,11 @@ function mountStations(root, signal) {
     }
     if(b.dataset.timer){
       if(b.dataset.timer==='reset'){stopTimer();elapsed=0;}else if(started!==null)stopTimer();else{if(elapsed>=90)elapsed=0;started=Date.now();tick=setInterval(updateClock,250);}
-      updateClock();
+      rememberClock();updateClock();
     }
   },{signal});
-  signal.addEventListener('abort',stopTimer,{once:true});
+  if(started!==null)tick=setInterval(updateClock,250);
+  signal.addEventListener('abort',()=>clearInterval(tick),{once:true});
   ['focus','screen','repeat','fault','budget'].forEach(refresh);updateClock();mountSpecimens(root,signal);
 }
 
@@ -857,6 +885,11 @@ function plateCard(p) {
 function chapterTitle(en,title,text='') {
   return '<div class="chapter-head"><span class="overline">'+en+'</span><h2>'+title+'</h2>'+(text?'<p>'+text+'</p>':'')+'</div>';
 }
+function practiceJournal(){
+  const entries=state.practice.filter(item=>item.station).slice(0,3);
+  if(!entries.length)return '';
+  return '<div class="journal-card practice-journal"><div class="journal-label">'+ic('pen')+' 最近的练习手记</div>'+entries.map(item=>'<a class="journal-entry" href="#'+(item.id?'tools/record/'+esc(item.id):'tools')+'"><span><b>'+esc(item.title)+'</b><small>'+esc(item.body.split('\n')[0])+'</small></span><span>'+esc(item.date)+' ↗</span></a>').join('')+'</div>';
+}
 function home() {
   const p=state.projects.find(project=>!finished(project))||state.projects[0];
   const archived=allRecords().filter(o=>o.r.done).sort((a,b)=>b.r.done.localeCompare(a.r.done)||b.i-a.i);
@@ -880,7 +913,7 @@ function home() {
     '<section id="journal" class="obs-section journal"><div class="obs-wrap">'+chapterTitle('FIELD JOURNAL','把这次判断，留给下一次研究。')+
     '<div class="journal-grid"><div class="journal-card"><div class="journal-label">'+ic('flag')+' 当前项目</div>'+projectLine(p)+'</div>'+
     '<div class="journal-card archive-card"><div class="journal-label">'+ic('book')+' 成长档案</div><h3>已归档的阶段记录 <small>'+archived.length+'</small></h3>'+recent+link('查看我的成长档案','growth','','flat')+'</div></div>'+
-    '<button class="back-top" data-jump="top">回到观测台顶部 ↑</button></div></section></div>';
+    '<div id="practiceJournal">'+practiceJournal()+'</div><button class="back-top" data-jump="top">回到观测台顶部 ↑</button></div></section></div>';
 }
 
 function mountObservatory(root) {
@@ -1154,7 +1187,7 @@ const kit=[
  ['transfer','compass','迁移练习','改变一个条件，重新判断原方法是否适用。','A'],
  ['reviewlog','shield','主张与证据','逐项查看项目中的主张、来源与核查状态。','B']
 ];
-function toolsPage(){return '<div class="wrap page instrument-page">'+pageHead('RESEARCH TOOLKIT','科研工具','围绕当前任务，选择一次核查、一次对照或一轮追问。')+sectionHead('选择工具','INSTRUMENTS')+'<div class="tools">'+kit.map(([a,k,n,s,c])=>'<button class="card tool '+c+'" data-act="'+a+'"><span class="instrument-face" aria-hidden="true"><span class="symbol">'+ic(k)+'</span></span><h3>'+n+'</h3><p>'+s+'</p></button>').join('')+'</div><section class="section">'+sectionHead('首页练习','FIELD STATIONS')+'<div class="station-links">'+stationCatalog.map(([id,n])=>link(n+' ↗','home/'+id,'','')).join('')+'</div></section><section class="section">'+sectionHead('练习记录','PRACTICE LOG')+'<div class="panel">'+(state.practice.length?state.practice.map(v=>'<details class="record"><summary>'+esc(v.title)+' · '+esc(v.date)+'</summary><p>'+esc(v.body)+'</p></details>').join(''):'<p class="muted">完成一次模拟组会、结果对齐或迁移练习后，可以在这里回看。</p>')+'</div></section></div>'}
+function toolsPage(){return '<div class="wrap page instrument-page">'+pageHead('RESEARCH TOOLKIT','科研工具','围绕当前任务，选择一次核查、一次对照或一轮追问。')+sectionHead('选择工具','INSTRUMENTS')+'<div class="tools">'+kit.map(([a,k,n,s,c])=>'<button class="card tool '+c+'" data-act="'+a+'"><span class="instrument-face" aria-hidden="true"><span class="symbol">'+ic(k)+'</span></span><h3>'+n+'</h3><p>'+s+'</p></button>').join('')+'</div><section class="section">'+sectionHead('首页练习','FIELD STATIONS')+'<div class="station-links">'+stationCatalog.map(([id,n])=>link(n+' ↗','home/'+id,'','')).join('')+'</div></section><section class="section">'+sectionHead('练习记录','PRACTICE LOG')+'<div class="panel">'+(state.practice.length?state.practice.map(v=>'<details class="record"'+(v.id?' data-practice-id="'+esc(v.id)+'"':'')+'><summary>'+esc(v.title)+' · '+esc(v.date)+'</summary><p>'+esc(v.body)+'</p></details>').join(''):'<p class="muted">完成一次模拟组会、结果对齐或迁移练习后，可以在这里回看。</p>')+'</div></section></div>'}
 const allRecords=()=>state.projects.flatMap(p=>Object.entries(p.records).map(([n,r])=>({p,i:Number(n),r})));
 function radar(){const pts=skills.map((x,i)=>{const a=i*Math.PI/3-Math.PI/2;return [Math.cos(a),Math.sin(a)]});const categories=[[0],[1,2],[1,2,3],[3,4,5],[0,4,5],[2,3,5]],counts=categories.map(c=>allRecords().filter(o=>o.r.done&&c.includes(o.i)).length);const poly=(rad)=>pts.map(([x,y],i)=>(170+x*rad(i))+','+(140+y*rad(i))).join(' ');return '<svg class="radar" viewBox="0 0 340 280" role="img" aria-label="'+esc(skills.map((s,i)=>s+' '+counts[i]+' 条').join('，'))+'">'+[1,2,3,4].map(v=>'<polygon points="'+poly(()=>v*24)+'" fill="'+(v===1?'#F6F9F7':'none')+'" stroke="#DBE2DC"/>').join('')+pts.map(([x,y])=>'<path d="M170 140l'+x*96+' '+y*96+'" stroke="#DBE2DC"/>').join('')+'<polygon points="'+poly(i=>Math.min(4,counts[i])*24)+'" fill="#16cf8c42" stroke="#34715A" stroke-width="2"/>'+pts.map(([x,y],i)=>'<text x="'+(170+x*125)+'" y="'+(145+y*117)+'" text-anchor="middle" fill="#52605D" font-family="sans-serif" font-size="12">'+skills[i]+'</text>').join('')+'</svg>'}
 let growthTab='判断日志';
@@ -1232,6 +1265,10 @@ function render(){unmountModels?.();unmountHome?.();unmountHome=null;const [r,id
 function openRoute(){
   render();
   const [page,id,mode]=route();
+  if(page==='tools'&&id==='record'){
+    const entry=$$('[data-practice-id]').find(el=>el.dataset.practiceId===mode);
+    if(entry){entry.open=true;entry.scrollIntoView({block:'center',behavior:'instant'});entry.querySelector('summary').focus({preventScroll:true});return;}
+  }
   if(page!=='home'||!landingAtChapter(id,mode==='resume'))window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>{closeModal();openRoute()});window.addEventListener('resize',drawArt);openRoute();

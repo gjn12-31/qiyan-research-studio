@@ -95,7 +95,7 @@ function runPlot(n){
 function repeatStation(){
   const d=stationDraft('repeat');
   return stationSection('repeat','两个方法使用同一个测试集和相同的六个种子。按记录顺序增加运行次数，观察均值如何变化。',
-    '<div class="station-columns"><div class="plot-panel"><div class="paper-meta"><span>准确率（%）</span><span>教学数据</span></div><div id="runPlot"></div><div class="plot-legend">■ 方法 A　 ● 方法 B　 ·　 横轴为运行次序</div></div>'+
+    '<div class="station-columns"><div class="plot-panel"><div class="paper-meta"><span>准确率（%）</span><span>教学数据</span></div><div id="runPlot"></div><div class="plot-legend">■ 方法 A　 ● 方法 B　 ·　 横轴为运行次序</div><details class="raw-runs"><summary>查看纳入的原始数值</summary><table><thead><tr><th>运行</th><th>方法 A</th><th>方法 B</th></tr></thead><tbody id="runRows"></tbody></table></details></div>'+
     '<div class="station-inputs"><label class="field">纳入前 <output id="runCount">'+d.runs+'</output> 次运行<input type="range" min="1" max="6" step="1" name="runs" value="'+esc(d.runs)+'" aria-label="纳入运行次数"></label><div class="pair-readout" data-live="repeat"></div>'+
     stationField('interpretation','我会怎样改写对模型的评价',d.interpretation,'比较单次与多次结果，说明证据的边界。',true)+'</div></div>'+stationActions('repeat','保存实验观察'));
 }
@@ -139,7 +139,9 @@ function mountStations(root, signal) {
   const live=id=>root.querySelector('[data-live="'+id+'"]');
   const d=stationDraft;
   const timeKeys=['reading','testing','writing'];
-  let elapsed=0, started=null, tick=0;
+  const rehearsal=d('pitch');
+  let elapsed=Number(rehearsal.elapsed)||0, started=rehearsal.started??null, tick=0;
+  function rememberClock(){rehearsal.elapsed=elapsed;rehearsal.started=started;save();}
   function clockSeconds(){return Math.min(90,Math.floor(elapsed+(started===null?0:(Date.now()-started)/1000)));}
   function updateClock(){
     const seconds=clockSeconds(), left=90-seconds;
@@ -147,18 +149,19 @@ function mountStations(root, signal) {
     const stage=seconds<20?0:seconds<65?1:2;
     byId('pitchPhase').textContent=left?pitchParts[stage][1]:'排练结束';
     root.querySelectorAll('[data-phase]').forEach((el,i)=>el.classList.toggle('speaking',i===stage&&seconds<90));
-    if(!left){stopTimer();elapsed=90;}
+    if(!left&&started!==null){stopTimer();elapsed=90;rememberClock();}
     root.querySelector('[data-timer="toggle"]').textContent=started!==null?'暂停计时':seconds===90?'再练一遍':seconds?'继续计时':'开始计时';
   }
   function stopTimer(){if(started!==null)elapsed=Math.min(90,elapsed+(Date.now()-started)/1000);started=null;clearInterval(tick);}
   function refresh(id){
     const model=d(id);
-    if(id==='focus')live(id).textContent=focusQuestion(model)||'填入左侧三个条件，这里会拼出待修改的研究问题。';
+    if(id==='focus')live(id).textContent=focusQuestion(model)||'填入三个条件，这里会拼出待修改的研究问题。';
     if(id==='screen'){
       byId('screenIndex').innerHTML=abstracts.map((s,i)=>'<button data-paper="'+i+'" aria-pressed="'+(Number(model.page)===i)+'"><span>'+s.code+'</span><b>教学摘要 '+s.code+'</b><small>'+esc(model['decision'+i]||'待读')+'</small></button>').join('');
     }
     if(id==='repeat'){
       const n=Number(model.runs);byId('runCount').textContent=n;byId('runPlot').innerHTML=runPlot(n);
+      byId('runRows').innerHTML=runScores[0].slice(0,n).map((value,i)=>'<tr><th scope="row">'+(i+1)+'</th><td>'+value.toFixed(1)+'%</td><td>'+runScores[1][i].toFixed(1)+'%</td></tr>').join('');
       live(id).innerHTML=runScores.map((v,i)=>'<span>方法 '+(i?'B':'A')+' 均值<b>'+mean(v.slice(0,n)).toFixed(2)+'%</b></span>').join('');
     }
     if(id==='fault'){
@@ -176,7 +179,13 @@ function mountStations(root, signal) {
     const m=d(id), result=(body,title)=>({body,title:title||stationCatalog.find(x=>x[0]===id)[1]});
     if(id==='focus')return focusQuestion(m)?result(focusQuestion(m)):null;
     if(id==='screen')return abstracts.every((a,i)=>m['decision'+i]&&m['reason'+i]?.trim())?result(abstracts.map((a,i)=>'摘要 '+a.code+'　'+m['decision'+i]+'\n'+m['reason'+i]).join('\n\n')):null;
-    if(id==='repeat'){const n=Number(m.runs);return m.interpretation.trim()?result('纳入前 '+n+' 次运行。均值 A '+mean(runScores[0].slice(0,n)).toFixed(2)+'%，B '+mean(runScores[1].slice(0,n)).toFixed(2)+'%。\n'+m.interpretation):null;}
+    if(id==='repeat'){
+      const n=Number(m.runs);
+      if(!m.interpretation.trim())return null;
+      const rows=runScores[0].slice(0,n).map((v,i)=>'第 '+(i+1)+' 次　A '+v.toFixed(1)+'% ／ B '+runScores[1][i].toFixed(1)+'%');
+      const averages='均值 A '+mean(runScores[0].slice(0,n)).toFixed(2)+'%，B '+mean(runScores[1].slice(0,n)).toFixed(2)+'%。';
+      return result(['同一测试集，前 '+n+' 次配对运行。'+averages,...rows,m.interpretation].join('\n'));
+    }
     if(id==='fault'){const c=configurations[Number(m.variable)];return Number(m.variable)!==0&&m.prediction.trim()?result(c.label+'　'+c.local+' → '+c.isolated+'\n验证安排　'+c.action+'\n预期　'+m.prediction):null;}
     if(id==='claim'){const i=Number(m.example);return m['verdict'+i]!==undefined&&m['rewrite'+i]?.trim()?result(claims[i].statement+'\n材料　'+claims[i].record+'\n我的判断　'+['需要收窄','证据支持'][m['verdict'+i]]+'\n改写　'+m['rewrite'+i]):null;}
     if(id==='budget'){
@@ -196,12 +205,27 @@ function mountStations(root, signal) {
   root.addEventListener('click',e=>{
     const b=e.target.closest('button'),section=b?.closest('.field-station');if(!section)return;
     const id=section.id,m=d(id);
+    if(!b.hasAttribute('data-store')&&state.studioLast?.id!==id){state.studioLast={id};save();}
     if(b.hasAttribute('data-store')){
-      const outcome=report(id);if(!outcome){status(id,instructions[id]);return;}
-      if(!state.practice.some(x=>x.station===id&&x.title===outcome.title&&x.body===outcome.body)){
-        state.practice.unshift({...outcome,station:id,date:today()});save();
+      const outcome=report(id);
+      if(!outcome){
+        status(id,instructions[id]);
+        if(id==='screen'){
+          const missing=abstracts.findIndex((a,i)=>!m['decision'+i]||!m['reason'+i]?.trim());
+          const jump=document.createElement('button');jump.className='flat';jump.dataset.paper=missing;
+          jump.textContent='补写摘要 '+abstracts[missing].code;byId(id).querySelector('.station-status').append(jump);
+        }
+        return;
       }
-      status(id,'已保存，可在科研工具的练习记录中回看。');return;
+      let record=state.practice.find(x=>x.station===id&&x.title===outcome.title&&x.body===outcome.body);
+      if(!record){record={...outcome,station:id,date:today()};state.practice.unshift(record);}
+      record.id??=uid();
+      if(state.studioLast?.id!==id)state.studioLast={id};
+      save();
+      status(id,'已保存到练习记录。');
+      byId(id).querySelector('.station-status').insertAdjacentHTML('beforeend',link('打开这条记录 ↗','tools/record/'+record.id,'','flat'));
+      byId('practiceJournal').innerHTML=practiceJournal();
+      return;
     }
     if(b.hasAttribute('data-focus-project')){
       const q=focusQuestion(m);if(!q){status(id,instructions[id]);return;}
@@ -220,9 +244,10 @@ function mountStations(root, signal) {
     }
     if(b.dataset.timer){
       if(b.dataset.timer==='reset'){stopTimer();elapsed=0;}else if(started!==null)stopTimer();else{if(elapsed>=90)elapsed=0;started=Date.now();tick=setInterval(updateClock,250);}
-      updateClock();
+      rememberClock();updateClock();
     }
   },{signal});
-  signal.addEventListener('abort',stopTimer,{once:true});
+  if(started!==null)tick=setInterval(updateClock,250);
+  signal.addEventListener('abort',()=>clearInterval(tick),{once:true});
   ['focus','screen','repeat','fault','budget'].forEach(refresh);updateClock();mountSpecimens(root,signal);
 }

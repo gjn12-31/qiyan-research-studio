@@ -86,6 +86,11 @@ function plateCard(p) {
 function chapterTitle(en,title,text='') {
   return '<div class="chapter-head"><span class="overline">'+en+'</span><h2>'+title+'</h2>'+(text?'<p>'+text+'</p>':'')+'</div>';
 }
+function practiceJournal(){
+  const entries=state.practice.filter(item=>item.station).slice(0,3);
+  if(!entries.length)return '';
+  return '<div class="journal-card practice-journal"><div class="journal-label">'+ic('pen')+' 最近的练习手记</div>'+entries.map(item=>'<a class="journal-entry" href="#'+(item.id?'tools/record/'+esc(item.id):'tools')+'"><span><b>'+esc(item.title)+'</b><small>'+esc(item.body.split('\n')[0])+'</small></span><span>'+esc(item.date)+' ↗</span></a>').join('')+'</div>';
+}
 function home() {
   const p=state.projects.find(project=>!finished(project))||state.projects[0];
   const archived=allRecords().filter(o=>o.r.done).sort((a,b)=>b.r.done.localeCompare(a.r.done)||b.i-a.i);
@@ -109,7 +114,7 @@ function home() {
     '<section id="journal" class="obs-section journal"><div class="obs-wrap">'+chapterTitle('FIELD JOURNAL','把这次判断，留给下一次研究。')+
     '<div class="journal-grid"><div class="journal-card"><div class="journal-label">'+ic('flag')+' 当前项目</div>'+projectLine(p)+'</div>'+
     '<div class="journal-card archive-card"><div class="journal-label">'+ic('book')+' 成长档案</div><h3>已归档的阶段记录 <small>'+archived.length+'</small></h3>'+recent+link('查看我的成长档案','growth','','flat')+'</div></div>'+
-    '<button class="back-top" data-jump="top">回到观测台顶部 ↑</button></div></section></div>';
+    '<div id="practiceJournal">'+practiceJournal()+'</div><button class="back-top" data-jump="top">回到观测台顶部 ↑</button></div></section></div>';
 }
 
 function mountObservatory(root) {
