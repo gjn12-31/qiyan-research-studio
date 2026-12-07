@@ -8,7 +8,7 @@ const abilities={
 };
 function abilityDetail(key){
   const a=abilities[key];
-  return '<div class="ability-details">'+[['交给 AI',a.request],['我来判断',a.own],['留下的证据',a.artifact]].map(([label,text])=>'<div><small>'+label+'</small><p>'+text+'</p></div>').join('')+'</div>'+link('练习这项能力','learn/'+key,'','btn');
+  return '<div class="ability-details">'+[['交给 AI',a.request],['我来判断',a.own],['留下的证据',a.artifact]].map(([label,text])=>'<div><small>'+label+'</small><p>'+text+'</p></div>').join('')+'</div>'+nextLearningAction(key,state.learningDrafts?.[key]);
 }
 function abilitySection(){
   const key=Object.hasOwn(abilities,state.ability)?state.ability:'verify';
@@ -103,7 +103,7 @@ function transferPage(key,d){
   const [title,material,question,example]=transferCases[key],archived=d.archived;
   return '<div id="learnDesk" data-case="'+key+'" class="wrap page learn-page">'+pageHead('独立迁移 · '+abilities[key].name,title,archived?'已归档，可对照两次判断并回看使用过的 AI 建议。':'先把上一轮提示收起来，独立回答这个改变了条件的问题。')+
     '<div class="learn-layout"><aside class="learn-source panel"><h2>新的条件</h2><pre>'+esc(material)+'</pre></aside><section class="learn-work panel"><h2 id="learnStep" tabindex="-1">'+(archived?'已归档的独立回答':'现在由你判断')+'</h2><p>'+question+'</p>'+
-    (archived?'<blockquote>'+esc(d.independent)+'</blockquote><details><summary>对照一种可行的解释</summary><p>'+example+'</p></details><div class="actions">'+link('查看成长档案','growth','book','btn')+'<button class="btn secondary" data-learn="again">再练一轮</button></div>':
+    (archived?'<blockquote>'+esc(d.independent)+'</blockquote><details><summary>回看两次判断与核查要点</summary><h3>原问题</h3><blockquote>'+esc(d.prediction)+'</blockquote><p>'+caseChecks[key]+'</p><h3>改变条件后</h3><p>'+example+'</p></details><div class="actions">'+btn('带入真实项目','learnproject:'+key,'folder','btn')+link('查看成长档案','growth','book','btn secondary')+'<button class="btn secondary" data-learn="again">再练一轮</button></div>':
       field('新判断、理由和检验方法','independent',d.independent,'独立写下你的处理和理由。',true)+'<button class="btn" data-learn="archive">归档本轮能力练习</button>')+
     '<p role="status" class="learn-status"></p></section></div></div>';
 }
@@ -141,7 +141,7 @@ const stageTraining={
 };
 function trainingBrief(p,i){
   const [key,request,own]=stageTraining[p.path][i];
-  return '<details class="stage-brief" open><summary>'+ic('compass')+' 本阶段练习 · '+abilities[key].name+'</summary><p><b>请 AI</b>　'+request+'</p><p><b>我负责</b>　'+own+'</p>'+(p.goal&&abilities[p.goal]?'<small>我的长期练习目标 · '+abilities[p.goal].name+'</small>':'')+'</details>';
+  return '<details class="stage-brief" open><summary>'+ic('compass')+' 本阶段练习 · '+abilities[key].name+'</summary><p><b>请 AI</b>　'+request+'</p><p><b>我负责</b>　'+own+'</p>'+(p.goal&&abilities[p.goal]?'<small>我的长期练习目标 · '+abilities[p.goal].name+'</small>':'')+(p.fromAttempt?link('回看建项时的能力练习','growth/attempt/'+p.fromAttempt,'book','flat'):'')+'</details>';
 }
 function goalPicker(){
   const key=Object.hasOwn(abilities,state.ability)?state.ability:'verify';
@@ -184,7 +184,7 @@ function evidenceCounts(){
 function attemptDetails(record){
   const c=learningCases[record.key],changed=transferCases[record.key];
   const lines=[['原始材料',record.source+'\n'+c.material],['我最初的判断',record.prediction],['AI 建议 · '+record.model,record.reply],['我的处置 · '+record.decision,record.proof],['改变的条件',changed[1]],['我的独立回答',record.independent]];
-  return '<details class="record learn-record"><summary>'+esc(c.title)+' · '+esc(record.date)+'</summary>'+lines.map(([label,body])=>'<h4>'+esc(label)+'</h4><p>'+esc(body)+'</p>').join('')+'</details>';
+  return '<details class="record learn-record" data-attempt-id="'+esc(record.id)+'"><summary>'+esc(c.title)+' · '+esc(record.date)+'</summary>'+lines.map(([label,body])=>'<h4>'+esc(label)+'</h4><p>'+esc(body)+'</p>').join('')+'</details>';
 }
 function growthEvidence(){
   const records=state.learningRecords||[],stages=personalStages();
@@ -212,4 +212,21 @@ function mentorLearning(){
   const records=state.learningRecords||[];
   if(!records.length)return '<p class="note">学生归档能力练习后，这里会显示一次具体的判断与迁移，供面谈时追问。</p>';
   return '<h3 class="subhead">可用于追问的学习记录</h3>'+records.slice(0,3).map(r=>'<article class="record"><h4>'+esc(learningCases[r.key].title)+'</h4><p class="sub">'+esc(r.date)+' · '+esc(r.model)+'</p><p>最初判断　'+esc(r.prediction)+'</p><p>核查后'+esc(r.decision)+'　'+esc(r.proof)+'</p><p>换条件独立回答　'+esc(r.independent)+'</p><p class="note">面谈追问　'+esc(transferCases[r.key][2])+'</p></article>').join('');
+}
+
+const caseChecks={
+  frame:'给定记录只覆盖热点重复读取。若要问“所有访问模式”，至少还需冷启动与顺序读取的对照。',
+  verify:'第 2 行先从全量样本估计了均值和方差。应在划分后仅对训练集拟合，将同一组参数用于测试集，再比较结果。',
+  argue:'A 的三次均值是 89%，B 是 90%。这些结果可支持在本次设定下的均值描述；跨课程效果和统计显著性需要另外检验。',
+  adapt:'第一次命中可能是第二个 4。若要找第一个 ≥ t 的位置，命中时还应继续收缩右边界。'
+};
+function nextLearningAction(key,d){
+  const name=d?.archived?'回看本轮练习':d?.transferred?'继续独立迁移':d?.revealed?'继续核查 AI 建议':d?.prediction?'继续我的预判':'开始这项练习';
+  return link(name,'learn/'+key,'compass','btn');
+}
+function practiceProject(key){
+  if(!Object.hasOwn(abilities,key))return;
+  newProject({frame:'A',verify:'B',argue:'C',adapt:'B'}[key]);
+  const form=document.getElementById('newForm');form.elements.goal.value=key;
+  const attempt=state.learningDrafts?.[key]?.archived;if(attempt)form.dataset.attempt=attempt;
 }

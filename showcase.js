@@ -34,11 +34,11 @@ function welcomeDesk(){
 }
 
 const filmSteps=[
-  ['选择路径','确定这次要交付什么','第一次参加组会，先建立调研项目，领取第一张任务卡。','paths','去选路径'],
-  ['完成任务','把研究问题写进任务卡','把宽泛的“模型好不好”缩小到一个能检验的问题。','focus','试写研究问题'],
-  ['写下判断','为判断补上一句理由','一次验证得分很高，仍需要检查测试样本是否影响了训练。','claim','练习判断'],
+  ['选定问题','把组会变成一次验证练习','模型在课程 A 得到高分。你决定先查数据处理顺序，再向组会报告。','paths','去选路径'],
+  ['先作预判','先说出你预计会发生什么','如果测试数据影响了标准化参数，评估可能偏乐观。把预期写下来，再听 AI 的解释。','focus','试写研究问题'],
+  ['对照 AI','把 AI 的解释当作待查假设','AI 说训练只用了训练集。你追问，分割之前的均值和方差又来自哪些样本？','claim','练习判断'],
   ['核对证据','沿着出处回到实验笔记','定位第 2 页，逐行核对标准化与划分的顺序，再决定怎样重跑。','bench','亲手核查'],
-  ['归档成果','留下能回查的阶段记录','把修订后的判断、依据和材料位置一起归档，供下次组会引用。','journal','查看研究手记']
+  ['换条件','换一批学生，再设计验证','如果每个学生有多次提交，按学生分组能否防止样本重叠？留下你的新方案和原始证据。','journal','查看研究手记']
 ];
 function scenePaper(label,content,mark){
   return '<div class="film-paper"><div class="film-paper-head"><i></i>'+label+'</div>'+content+'<div class="film-paper-foot">'+ic('book')+mark+'</div></div>';
@@ -47,13 +47,13 @@ function filmBoards(index){
   switch(index){
     case 0:return '<div class="film-route-fan"><span>论文投稿</span><span>论文复现</span>'+scenePaper('研究路径',illustration('paths')+'<b>第一次组会调研</b>','6 个阶段 · 领取任务卡')+'</div>';
     case 1:return scenePaper('阶段任务 · 研究问题','<div class="film-pencil">'+ic('pen')+'</div><strong class="film-question">预处理顺序会影响<br>分类准确率吗？</strong><div class="film-rule"></div>','对象 · 条件 · 指标');
-    case 2:return scenePaper('我的判断依据','<div class="film-score">94.2<small>%</small></div><span class="film-score-caption">单次验证准确率</span><div class="film-annotation">还要核对样本划分</div>','证据范围 · 同一门课程');
+    case 2:return scenePaper('AI 建议 · 教学样例','<div class="film-score">94.2<small>%</small></div><span class="film-score-caption">单次验证准确率</span><div class="film-annotation">只用训练集就够了？</div>','证据范围 · 同一门课程');
     case 3:return scenePaper('实验笔记 · 第 2 页','<div class="film-code"><div><small>01</small>读取全部样本</div><div class="highlight"><small>02</small>拟合标准化器</div><div><small>03</small>划分训练集与测试集</div></div>','已定位 · 预处理记录');
-    default:return '<div class="film-folder">'+scenePaper('成长档案 · 阶段记录','<div class="archive-stamp">'+ic('check')+'</div><b>收窄结论，安排重跑</b><p>先划分，再仅用训练集拟合。</p>','证据来源 · 实验笔记第 2 页')+'</div>';
+    default:return '<div class="film-folder">'+scenePaper('成长档案 · 阶段记录','<div class="archive-stamp">'+ic('check')+'</div><b>新学生，如何验证？</b><p>按学生分组，检查两组标识的交集。</p>','证据来源 · 实验笔记第 2 页')+'</div>';
   }
 }
 function workflowTheater(){
-  return '<section id="walkthrough" class="workflow-section"><div class="obs-wrap"><div class="film-heading"><span class="overline">使用演示</span><h2>看一个问题，怎样成为研究记录。</h2><p>跟着一次组会调研走五步。点任一步，可以停下来细看。</p></div>'+
+  return '<section id="walkthrough" class="workflow-section"><div class="obs-wrap"><div class="film-heading"><span class="overline">使用演示</span><h2>AI 说模型表现好，你怎么查？</h2><p>看一位计算机新生怎样从 AI 的解释出发，查代码、改判断，再设计下一次验证。</p></div>'+
     '<div class="workflow-player"><div class="film-stage"><div class="film-gridlines"></div><div class="film-orbit"></div><div id="filmBoard" class="film-board"></div><div class="film-caption" id="filmCaption"></div></div>'+
     '<div class="film-console"><div class="film-track" aria-hidden="true"><i></i></div><div class="film-transport"><button type="button" id="filmPlay"></button><span class="film-clock"></span><span class="film-example">组会调研 · 教学演示</span></div><div class="film-steps" role="group" aria-label="选择演示步骤">'+filmSteps.map(([label],i)=>'<button type="button" data-film="'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+label+'</button>').join('')+'</div></div></div></div></section>';
 }
@@ -96,7 +96,7 @@ function mountFilm(root,signal){
 
 function moduleGallery(sections){
   const buttons=observatoryChapters.map(([id,title])=>'<button type="button" id="tile-'+id+'" data-module="'+id+'" class="module-card" aria-expanded="false" aria-controls="'+id+'">'+illustration(id)+'<span class="module-label"><strong>'+title+'</strong><span>'+galleryDescriptions[id]+'</span></span><i class="module-plus" aria-hidden="true"></i></button>').join('');
-  return '<section id="gallery" class="gallery-section"><div class="obs-wrap"><div class="gallery-heading"><div><span class="overline">研究工作台</span><h2>选一件工具，动手做研究。</h2><p>初次使用可打开「研究路径」。已有项目，也可以按眼前的问题选择练习。</p></div>'+btn('研究地图','researchmap','compass','btn secondary')+'</div><div class="module-grid">'+buttons+'<div id="deckPanel" hidden><div class="deck-top"><b id="deckName"></b><button data-fold type="button">收起模块 ↑</button></div>'+sections+'</div></div></div></section>';
+  return '<section id="gallery" class="gallery-section"><div class="obs-wrap"><div class="gallery-heading"><div><span class="overline">研究工作台</span><h2>把能力带进一次真实研究。</h2><p>组会用原文核对 AI 摘要，复现用运行记录核对 AI 解释，投稿用实验表核对 AI 措辞。选择相应工具，把观察带回项目。</p></div>'+btn('研究地图','researchmap','compass','btn secondary')+'</div><div class="module-grid">'+buttons+'<div id="deckPanel" hidden><div class="deck-top"><b id="deckName"></b><button data-fold type="button">收起模块 ↑</button></div>'+sections+'</div></div></div></section>';
 }
 function placeChapterPanel(button){
   const grid=button.parentElement;
