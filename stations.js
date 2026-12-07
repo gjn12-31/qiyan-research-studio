@@ -47,7 +47,7 @@ function stationActions(id,label='保存到练习记录',extra=''){
 function stationSection(id,description,content){
   const [,name,en,title]=stationCatalog.find(row=>row[0]===id);
   return '<section id="'+id+'" class="obs-section field-station station-'+id+'"><div class="obs-wrap">'+
-    '<div class="station-heading"><div><span class="overline">'+en+' / '+name+'</span><h2>'+title+'</h2></div><p>'+description+'</p></div>'+
+    '<div class="station-heading">'+miniature(id)+'<div class="station-name"><span class="overline">'+en+' / '+name+'</span><h2>'+title+'</h2></div><p>'+description+'</p></div>'+
     '<div class="station-surface">'+content+'</div></div></section>';
 }
 function focusQuestion(d){
@@ -223,5 +223,5 @@ function mountStations(root, signal) {
     }
   },{signal});
   signal.addEventListener('abort',stopTimer,{once:true});
-  ['focus','screen','repeat','fault','budget'].forEach(refresh);updateClock();
+  ['focus','screen','repeat','fault','budget'].forEach(refresh);updateClock();mountSpecimens(root,signal);
 }
