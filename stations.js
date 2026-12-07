@@ -189,6 +189,7 @@ function mountStations(root, signal) {
   function status(id,message){byId(id).querySelector('.station-status').textContent=message;}
   root.addEventListener('input',e=>{
     const section=e.target.closest('.field-station');if(!section||!e.target.name)return;
+    state.studioLast={id:section.id,field:e.target.name};
     d(section.id)[e.target.name]=e.target.value;save();status(section.id,'');
     if(['focus','runs','variable','budget'].includes(section.id)||['runs','variable'].includes(e.target.name))refresh(section.id);
   },{signal});

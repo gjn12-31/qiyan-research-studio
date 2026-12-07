@@ -289,6 +289,16 @@ body:has(#observatory) footer{margin-top:0}
 .station-pitch{--rim:#7fc0a3;background:radial-gradient(ellipse at 15% 90%,#dfede3,#f8faf7 65%)}.timer-panel{background:radial-gradient(ellipse at 85% 15%,#3b7063,#193c34 68%);box-shadow:inset 0 1px #a9d7bd88}.timer-panel output{text-shadow:0 0 17px #99f4c64d}
 @media(max-width:720px){.station-heading{grid-template-columns:75px minmax(0,1fr);gap:10px}.station-heading>p{grid-column:1/-1}.station-heading h2{font-size:25px}.station-heading .overline{font-size:10px;margin-bottom:5px}.station-heading .specimen-bay{align-self:center}.claim-pair{gap:8px}}
 
+.chapter-nav>.map-dock{gap:12px;overflow:visible}.chapter-strip{min-width:0;display:flex;align-items:center;gap:17px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;flex:1}
+.chapter-nav .map-trigger{display:inline-flex;align-items:center;gap:6px;flex:none;color:#214d3d;font-weight:620;padding-inline:8px 13px;border-right:1px solid #c9d8d0}
+.map-trigger .ic{width:18px;height:18px}.chapter-strip>button[aria-current=location]{background:#e4efe8;border-radius:30px;min-height:32px;padding-inline:9px;color:#194d36}
+.map-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;isolation:isolate;overflow:hidden;padding:16px 20px;margin:0 0 15px;border-radius:13px;color:#fff;background:linear-gradient(110deg,#153e38,#2e6556);box-shadow:inset 0 1px #a9e5cc72}
+.map-banner svg{position:absolute;inset:0 0 0 auto;width:63%;height:100%;color:#99e4c3;opacity:.35;z-index:-1}.map-banner span,.map-banner strong{display:block}.map-banner span{font-size:13px;color:#cee5d9}.map-banner strong{font:500 36px/1.15 var(--mono);margin-top:4px}.map-banner small{font-size:18px;color:#adcac0}
+.map-resume{border:1px solid #d7e9df;border-radius:50px;background:#eff8f2;color:#204e3d;padding:8px 13px;font-size:13px;font-weight:580}
+.map-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}.map-groups section{min-width:0;border:1px solid #d5e2da;border-radius:12px;padding:12px 14px;background:#f7faf7}.map-groups h3{display:flex;align-items:center;gap:6px;font-size:14px;color:#2d5947;margin:0 0 5px}.map-groups h3 .ic{width:16px}.map-groups button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:38px;gap:3px;text-align:left;border-top:1px solid #e0e8e2;color:#263b33;font-size:14px}.map-groups button:hover{background:#eaf4ed}.map-groups button>span+span{color:#628471}.map-check{display:inline-flex;align-items:center;gap:2px;font-size:11px;white-space:nowrap}.map-check .ic{width:11px}
+.station-links{display:flex;flex-wrap:wrap;gap:8px}.station-links a{display:inline-flex;align-items:center;padding:8px 15px;border:1px solid #c7d9cd;border-radius:30px;color:#275c45;background:#f6faf6}.station-links a:hover{background:#e6f2e9}
+@media(max-width:640px){.chapter-nav>.map-dock{gap:6px}.chapter-nav .map-trigger{font-size:12px;padding-inline:2px 9px}.chapter-strip{gap:13px}.map-groups{gap:7px}.map-groups section{padding:9px}.map-groups button{font-size:13px;min-height:40px}.map-banner{padding:12px}.map-resume{max-width:62%}}
+
 </style></head>
 <body><header id="head"></header><main id="app"></main><footer><div class="wrap foot"><span>启研 <i>ResearchLaunch</i></span><span>科研成长工作台 · 交互原型</span></div></footer><dialog id="modal"></dialog><div id="toast" role="status"></div><script>
 const paths = [
@@ -721,6 +731,7 @@ function mountStations(root, signal) {
   function status(id,message){byId(id).querySelector('.station-status').textContent=message;}
   root.addEventListener('input',e=>{
     const section=e.target.closest('.field-station');if(!section||!e.target.name)return;
+    state.studioLast={id:section.id,field:e.target.name};
     d(section.id)[e.target.name]=e.target.value;save();status(section.id,'');
     if(['focus','runs','variable','budget'].includes(section.id)||['runs','variable'].includes(e.target.name))refresh(section.id);
   },{signal});
@@ -765,6 +776,29 @@ const observatoryChapters = [
   ['repeat','重复实验窗'],['fault','复现排查'],['coaching','教练模式'],['claim','主张压力测试'],
   ['budget','时间预算'],['pitch','组会排练'],['instruments','科研工具'],['journal','研究手记']
 ];
+
+const mapGroups=[
+  ['从问题出发','compass',['paths','focus','screen']],
+  ['核对实验','sliders',['bench','repeat','fault']],
+  ['形成判断','target',['coaching','claim','budget']],
+  ['交流与归档','book',['pitch','instruments','journal']]
+];
+function researchMap(){
+  const last=stationCatalog.find(([id])=>id===state.studioLast?.id);
+  const saved=new Set(state.practice.map(r=>r.station).filter(id=>stationCatalog.some(([s])=>s===id)));
+  const curves=Array.from({length:12},(_,i)=>'<path d="M-20 '+(90+i*6)+' C15 '+(94+i*4)+' 28 '+(83+i*3)+' 52 '+(50+i*4)+' S89 '+(18+i*4)+' 109 '+(32+i*3)+' S142 '+(68+i*4)+' 172 '+(35+i*4)+' S206 '+(-6+i*4)+' 236 '+(17+i*3)+'"/>').join('');
+  showModal('研究地图','<div class="map-banner"><svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor">'+curves+'</g></svg><div><span>已保存练习</span><strong>'+saved.size+' <small>/ 7</small></strong></div>'+(last?btn('接着写 · '+last[1],'mapjump:'+last[0]+':resume','','map-resume'):'')+'</div><div class="map-groups">'+mapGroups.map(([name,icon,ids])=>'<section><h3>'+ic(icon)+name+'</h3>'+ids.map(id=>{const chapter=observatoryChapters.find(([key])=>key===id);return '<button data-act="mapjump:'+id+'"><span>'+chapter[1]+'</span>'+(saved.has(id)?'<span class="map-check">'+ic('check')+' 已存</span>':'<span aria-hidden="true">↗</span>')+'</button>';}).join('')+'</section>').join('')+'</div>');
+}
+function landingAtChapter(id,resume=false){
+  if(!observatoryChapters.some(([key])=>key===id))return false;
+  const section=document.getElementById(id);
+  if(!section)return false;
+  section.scrollIntoView({block:'start',behavior:'instant'});
+  const field=resume&&Array.from(section.querySelectorAll('[name]')).find(el=>el.name===state.studioLast?.field);
+  const target=field||section.querySelector('h2');
+  if(target){if(!field)target.tabIndex=-1;target.focus({preventScroll:true});if(field)field.scrollIntoView({block:'center',behavior:'instant'});}
+  return true;
+}
 
 const evidenceScenes = [
   {title:'先作判断', sheet:'RUN / 01', label:'模型验证记录', value:'94.2', unit:'%', cap:'课程分类任务 · 单次验证准确率',
@@ -834,7 +868,7 @@ function home() {
     '<p>为第一次组会、复现与投稿而设计。<br>带着一个问题出发，把每个判断落到证据上。</p>'+
     '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
     '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="paths"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
-    '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div><i class="reading-progress"></i></nav>'+
+    '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap map-dock"><button class="map-trigger" data-act="researchmap">'+ic('compass')+'研究地图</button><div class="chapter-strip">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div></div><i class="reading-progress"></i></nav>'+
     '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
     '<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div></div></section>'+
     focusStation()+screenStation()+'<section id="bench" class="obs-section lab"><div class="obs-wrap bench-grid"><div class="bench-copy">'+chapterTitle('EVIDENCE LAB','一个高分，<br><em>够作证吗？</em>','用一段课程实验记录，走完判断、核查与迁移的过程。')+
@@ -898,13 +932,19 @@ function mountObservatory(root) {
     else if(b.hasAttribute('data-mode'))displayMode(Number(b.dataset.mode));
   },{signal});
   document.addEventListener('qiyan-motion-change',setMotion,{signal});
-  const nav=root.querySelector('.chapter-nav'), navItems=Array.from(nav.querySelectorAll('button'));
+  const nav=root.querySelector('.chapter-nav'), navItems=Array.from(nav.querySelectorAll('[data-jump]'));
   const chapterElements=observatoryChapters.map(([id])=>root.querySelector('#'+id));
+  let lastChapter=-1;
   function updateRead(){
     readFrame=0;
     nav.style.setProperty('--read',String(Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))));
     let current=-1;chapterElements.forEach((s,i)=>{if(s.getBoundingClientRect().top<Math.max(120,innerHeight*.35))current=i;});
     navItems.forEach((b,i)=>b.setAttribute('aria-current',i===current?'location':'false'));
+    if(current!==lastChapter){
+      lastChapter=current;
+      const item=navItems[current],strip=nav.querySelector('.chapter-strip');
+      if(item){const box=item.getBoundingClientRect(),edge=strip.getBoundingClientRect();if(box.left<edge.left||box.right>edge.right)strip.scrollLeft+=box.left-edge.left-12;}
+    }
   }
   const onScroll=()=>{if(!readFrame)readFrame=requestAnimationFrame(updateRead);};
   window.addEventListener('scroll',onScroll,{passive:true,signal});window.addEventListener('resize',onScroll,{signal});
@@ -1085,7 +1125,7 @@ const pageHead=(k,t,p,a='')=>'<div class="pagehead"><div class="mast-copy"><div 
 const progress=(n,max)=>'<div class="row"><div class="progress"><span style="width:'+100*n/max+'%"></span></div><small class="sub">'+n+' / '+max+' 阶段</small></div>';
 const navItems=[['home','工作台'],['projects','项目空间'],['tools','科研工具'],['growth','成长档案']];
 const route=()=>location.hash.slice(1).split('/');
-function go(r){if(location.hash==='#'+r)render();else location.hash=r}
+function go(r){if(location.hash==='#'+r)openRoute();else location.hash=r}
 function header(page){$('#head').innerHTML='<div class="wrap bar"><a class="brand" href="#home" aria-label="启研首页">'+logo+'<strong>启研</strong><em>ResearchLaunch</em></a><nav class="nav" aria-label="主导航">'+navItems.map(([k,v])=>'<a class="'+(page===k?'on':'')+'" href="#'+k+'" '+(page===k?'aria-current="page"':'')+'>'+v+'</a>').join('')+'</nav><div class="end"><button class="round" data-act="search" aria-label="搜索工作台">'+ic('search')+'</button><button class="avatar" data-act="profile" aria-label="个人工作区">'+esc([...state.name][0]||'研')+'</button></div></div>'}
 function pathCards(){return '<div class="paths">'+paths.map(p=>'<button class="path '+p.key+'" data-act="new:'+p.key+'"><span class="kicker">'+p.en+'</span><h3>'+p.name+'</h3><p>'+p.pitch+'</p><span class="tagline">'+ic(p.icon)+p.stages.length+' 个阶段</span><canvas aria-hidden="true" data-art="'+p.key+'"></canvas></button>').join('')+'</div>'}
 function projectLine(p){const t=pathOf(p);return '<article class="project-line">'+tag(finished(p)?'已完成':'进行中','live')+' <span class="sub">'+t.name+'</span><h3>'+esc(p.name)+'</h3><p class="sub">当前阶段 · '+stageOf(p)+'</p><div style="margin-top:12px">'+progress(p.step,t.stages.length)+'</div><div class="actions" style="margin-top:13px">'+link(finished(p)?'查看作品':'继续研究','project/'+p.id,'folder','btn secondary small')+'</div></article>'}
@@ -1114,7 +1154,7 @@ const kit=[
  ['transfer','compass','迁移练习','改变一个条件，重新判断原方法是否适用。','A'],
  ['reviewlog','shield','主张与证据','逐项查看项目中的主张、来源与核查状态。','B']
 ];
-function toolsPage(){return '<div class="wrap page instrument-page">'+pageHead('RESEARCH TOOLKIT','科研工具','围绕当前任务，选择一次核查、一次对照或一轮追问。')+sectionHead('选择工具','INSTRUMENTS')+'<div class="tools">'+kit.map(([a,k,n,s,c])=>'<button class="card tool '+c+'" data-act="'+a+'"><span class="instrument-face" aria-hidden="true"><span class="symbol">'+ic(k)+'</span></span><h3>'+n+'</h3><p>'+s+'</p></button>').join('')+'</div><section class="section">'+sectionHead('练习记录','PRACTICE LOG')+'<div class="panel">'+(state.practice.length?state.practice.map(v=>'<details class="record"><summary>'+esc(v.title)+' · '+esc(v.date)+'</summary><p>'+esc(v.body)+'</p></details>').join(''):'<p class="muted">完成一次模拟组会、结果对齐或迁移练习后，可以在这里回看。</p>')+'</div></section></div>'}
+function toolsPage(){return '<div class="wrap page instrument-page">'+pageHead('RESEARCH TOOLKIT','科研工具','围绕当前任务，选择一次核查、一次对照或一轮追问。')+sectionHead('选择工具','INSTRUMENTS')+'<div class="tools">'+kit.map(([a,k,n,s,c])=>'<button class="card tool '+c+'" data-act="'+a+'"><span class="instrument-face" aria-hidden="true"><span class="symbol">'+ic(k)+'</span></span><h3>'+n+'</h3><p>'+s+'</p></button>').join('')+'</div><section class="section">'+sectionHead('首页练习','FIELD STATIONS')+'<div class="station-links">'+stationCatalog.map(([id,n])=>link(n+' ↗','home/'+id,'','')).join('')+'</div></section><section class="section">'+sectionHead('练习记录','PRACTICE LOG')+'<div class="panel">'+(state.practice.length?state.practice.map(v=>'<details class="record"><summary>'+esc(v.title)+' · '+esc(v.date)+'</summary><p>'+esc(v.body)+'</p></details>').join(''):'<p class="muted">完成一次模拟组会、结果对齐或迁移练习后，可以在这里回看。</p>')+'</div></section></div>'}
 const allRecords=()=>state.projects.flatMap(p=>Object.entries(p.records).map(([n,r])=>({p,i:Number(n),r})));
 function radar(){const pts=skills.map((x,i)=>{const a=i*Math.PI/3-Math.PI/2;return [Math.cos(a),Math.sin(a)]});const categories=[[0],[1,2],[1,2,3],[3,4,5],[0,4,5],[2,3,5]],counts=categories.map(c=>allRecords().filter(o=>o.r.done&&c.includes(o.i)).length);const poly=(rad)=>pts.map(([x,y],i)=>(170+x*rad(i))+','+(140+y*rad(i))).join(' ');return '<svg class="radar" viewBox="0 0 340 280" role="img" aria-label="'+esc(skills.map((s,i)=>s+' '+counts[i]+' 条').join('，'))+'">'+[1,2,3,4].map(v=>'<polygon points="'+poly(()=>v*24)+'" fill="'+(v===1?'#F6F9F7':'none')+'" stroke="#DBE2DC"/>').join('')+pts.map(([x,y])=>'<path d="M170 140l'+x*96+' '+y*96+'" stroke="#DBE2DC"/>').join('')+'<polygon points="'+poly(i=>Math.min(4,counts[i])*24)+'" fill="#16cf8c42" stroke="#34715A" stroke-width="2"/>'+pts.map(([x,y],i)=>'<text x="'+(170+x*125)+'" y="'+(145+y*117)+'" text-anchor="middle" fill="#52605D" font-family="sans-serif" font-size="12">'+skills[i]+'</text>').join('')+'</svg>'}
 let growthTab='判断日志';
@@ -1145,8 +1185,10 @@ const coachQs=[
  ['先独立回答，再回看原始材料修订。','如果有人质疑你的方法，你会先带对方看哪项证据？']
 ];
 function coach(p,follow=false){const i=Math.min(p.step,pathOf(p).stages.length-1),l=level(p,i),r=p.records[i]||{},prompt=p.path==='A'?coachQs[i][1]:pathOf(p).aims[i]+' 哪项证据最容易被忽略？';showModal('启研教练','<div class="tagline">'+tag('L'+(l+1)+' · '+hints[l],'live')+'<span class="sub">'+pathOf(p).stages[i]+' · 预设练习</span></div><h3 class="subhead">'+(follow?'如果条件改变，你还会坚持这个判断吗？':l===2?'逐项核对你的研究决定':prompt)+'</h3><div class="note">'+(follow?'试着写出一个可能推翻原判断的观察结果。':l===2?'评审维度：产出、判断依据、证据定位、亲自核查。':l===1?'先指出可回查的位置，再解释它与结论之间的关系。':p.path==='A'?coachQs[i][0]:'示范：先列出一个方法设定，再写下选择它的理由、预期结果和可查记录。')+'</div><form id="coachForm" data-id="'+p.id+'" data-follow="'+(follow?'1':'0')+'">'+field(follow?'我的调整':'我的回应','answer',follow?'':r.coach||'','写下你的想法……',true)+'<button class="btn">'+(follow?'记录本次对话':'记录并继续追问')+'</button></form>');$('#coachForm textarea').required=true}
-function search(q=''){const ql=q.trim().toLowerCase();const results=[...navItems.map(([k,n])=>[n,'工作区',()=>go(k)]),...state.projects.map(p=>[p.name,pathOf(p).name,()=>go('project/'+p.id)]),...kit.map(([a,k,n,s])=>[n,s,()=>act(a)])].filter(([n,s])=>(n+s).toLowerCase().includes(ql));search.results=results;$('#globalResults').innerHTML=results.map(([n,s],i)=>'<button class="choice" data-act="result:'+i+'"><b>'+esc(n)+'</b>　<small>'+esc(s)+'</small></button>').join('')||'<p class="empty">没有匹配的项目或工具。</p>'}
+function search(q=''){const ql=q.trim().toLowerCase();const results=[...navItems.map(([k,n])=>[n,'工作区',()=>go(k)]),...state.projects.map(p=>[p.name,pathOf(p).name,()=>go('project/'+p.id)]),...kit.map(([a,k,n,s])=>[n,s,()=>act(a)]),...stationCatalog.map(([id,n,en,s])=>[n,s,()=>go('home/'+id)])].filter(([n,s])=>(n+s).toLowerCase().includes(ql));search.results=results;$('#globalResults').innerHTML=results.map(([n,s],i)=>'<button class="choice" data-act="result:'+i+'"><b>'+esc(n)+'</b>　<small>'+esc(s)+'</small></button>').join('')||'<p class="empty">没有匹配的项目或工具。</p>'}
 function act(raw){const [a,b,c]=raw.split(':'),p=state.projects.find(v=>v.id===b)||state.projects[0];switch(a){
+ case 'researchmap':researchMap();break;
+ case 'mapjump':closeModal();if(route()[0]==='home'&&route()[1]===b&&route()[2]===c)landingAtChapter(b,c==='resume');else go('home/'+b+(c==='resume'?'/resume':''));break;
  case 'dismiss':closeModal();break;case 'new':newProject(b);break;case 'filter':projectFilter=b;render();break;
  case 'picksource':pickSource();break;case 'cite':citeSource(b);break;case 'locate':locateCheck(Number(b));break;case 'taskcoach':advanceTaskCoach();break;case 'focusevidence':$('#taskForm [name=source]')?.focus();break;case 'focuscoach':($('#taskCoach textarea')||$('#taskCoach summary'))?.focus();break;
  case 'stage':go('project/'+p.id+'/'+c);break;case 'draft':taskDraft();toast('草稿已保存在本机');break;case 'finish':finish(p,Number(c));break;case 'coach':coach(p);break;
@@ -1187,6 +1229,11 @@ function render(){unmountModels?.();unmountHome?.();unmountHome=null;const [r,id
  const strip=$('.milestone-strip'),active=$('.milestone-strip .active');
  if(active&&strip.scrollWidth>strip.clientWidth)strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-active.offsetWidth)/2;
 }drawArt();unmountModels=mountModels();startIdle()}
-window.addEventListener('hashchange',()=>{closeModal();render();window.scrollTo(0,0)});window.addEventListener('resize',drawArt);render();
+function openRoute(){
+  render();
+  const [page,id,mode]=route();
+  if(page!=='home'||!landingAtChapter(id,mode==='resume'))window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>{closeModal();openRoute()});window.addEventListener('resize',drawArt);openRoute();
 
 </script></body></html>

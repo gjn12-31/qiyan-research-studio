@@ -6,6 +6,29 @@ const observatoryChapters = [
   ['budget','时间预算'],['pitch','组会排练'],['instruments','科研工具'],['journal','研究手记']
 ];
 
+const mapGroups=[
+  ['从问题出发','compass',['paths','focus','screen']],
+  ['核对实验','sliders',['bench','repeat','fault']],
+  ['形成判断','target',['coaching','claim','budget']],
+  ['交流与归档','book',['pitch','instruments','journal']]
+];
+function researchMap(){
+  const last=stationCatalog.find(([id])=>id===state.studioLast?.id);
+  const saved=new Set(state.practice.map(r=>r.station).filter(id=>stationCatalog.some(([s])=>s===id)));
+  const curves=Array.from({length:12},(_,i)=>'<path d="M-20 '+(90+i*6)+' C15 '+(94+i*4)+' 28 '+(83+i*3)+' 52 '+(50+i*4)+' S89 '+(18+i*4)+' 109 '+(32+i*3)+' S142 '+(68+i*4)+' 172 '+(35+i*4)+' S206 '+(-6+i*4)+' 236 '+(17+i*3)+'"/>').join('');
+  showModal('研究地图','<div class="map-banner"><svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor">'+curves+'</g></svg><div><span>已保存练习</span><strong>'+saved.size+' <small>/ 7</small></strong></div>'+(last?btn('接着写 · '+last[1],'mapjump:'+last[0]+':resume','','map-resume'):'')+'</div><div class="map-groups">'+mapGroups.map(([name,icon,ids])=>'<section><h3>'+ic(icon)+name+'</h3>'+ids.map(id=>{const chapter=observatoryChapters.find(([key])=>key===id);return '<button data-act="mapjump:'+id+'"><span>'+chapter[1]+'</span>'+(saved.has(id)?'<span class="map-check">'+ic('check')+' 已存</span>':'<span aria-hidden="true">↗</span>')+'</button>';}).join('')+'</section>').join('')+'</div>');
+}
+function landingAtChapter(id,resume=false){
+  if(!observatoryChapters.some(([key])=>key===id))return false;
+  const section=document.getElementById(id);
+  if(!section)return false;
+  section.scrollIntoView({block:'start',behavior:'instant'});
+  const field=resume&&Array.from(section.querySelectorAll('[name]')).find(el=>el.name===state.studioLast?.field);
+  const target=field||section.querySelector('h2');
+  if(target){if(!field)target.tabIndex=-1;target.focus({preventScroll:true});if(field)field.scrollIntoView({block:'center',behavior:'instant'});}
+  return true;
+}
+
 const evidenceScenes = [
   {title:'先作判断', sheet:'RUN / 01', label:'模型验证记录', value:'94.2', unit:'%', cap:'课程分类任务 · 单次验证准确率',
    prompt:'一次高分，足以说明模型能泛化吗？',
@@ -74,7 +97,7 @@ function home() {
     '<p>为第一次组会、复现与投稿而设计。<br>带着一个问题出发，把每个判断落到证据上。</p>'+
     '<div class="hero-actions">'+btn('开启新项目','new:A','plus','obs-btn bright')+link('我的项目','projects','folder','obs-btn glass')+'</div></div>'+
     '<div class="instrument-stage">'+orbitalScene()+'<div class="optic-selector" role="group" aria-label="望远镜观察视角"><button type="button" data-optic="wide" aria-pressed="true">全景</button><button type="button" data-optic="detail" aria-pressed="false">镜头近景</button></div></div></div><div class="obs-wrap hero-baseline"><button data-jump="paths"><span aria-hidden="true">↓</span> 向下探索</button><button id="motionToggle" aria-pressed="false">暂停动效</button></div></section>'+
-    '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div><i class="reading-progress"></i></nav>'+
+    '<nav class="chapter-nav" aria-label="首页章节"><div class="obs-wrap map-dock"><button class="map-trigger" data-act="researchmap">'+ic('compass')+'研究地图</button><div class="chapter-strip">'+observatoryChapters.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('')+'</div></div><i class="reading-progress"></i></nav>'+
     '<section id="paths" class="obs-section paper"><div class="obs-wrap">'+chapterTitle('PROJECT ATLAS','选择你的研究路径','按这次要完成的项目，领取第一张任务卡。')+
     '<div class="atlas-cards">'+paths.map(plateCard).join('')+'</div></div></section>'+
     focusStation()+screenStation()+'<section id="bench" class="obs-section lab"><div class="obs-wrap bench-grid"><div class="bench-copy">'+chapterTitle('EVIDENCE LAB','一个高分，<br><em>够作证吗？</em>','用一段课程实验记录，走完判断、核查与迁移的过程。')+
@@ -138,13 +161,19 @@ function mountObservatory(root) {
     else if(b.hasAttribute('data-mode'))displayMode(Number(b.dataset.mode));
   },{signal});
   document.addEventListener('qiyan-motion-change',setMotion,{signal});
-  const nav=root.querySelector('.chapter-nav'), navItems=Array.from(nav.querySelectorAll('button'));
+  const nav=root.querySelector('.chapter-nav'), navItems=Array.from(nav.querySelectorAll('[data-jump]'));
   const chapterElements=observatoryChapters.map(([id])=>root.querySelector('#'+id));
+  let lastChapter=-1;
   function updateRead(){
     readFrame=0;
     nav.style.setProperty('--read',String(Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))));
     let current=-1;chapterElements.forEach((s,i)=>{if(s.getBoundingClientRect().top<Math.max(120,innerHeight*.35))current=i;});
     navItems.forEach((b,i)=>b.setAttribute('aria-current',i===current?'location':'false'));
+    if(current!==lastChapter){
+      lastChapter=current;
+      const item=navItems[current],strip=nav.querySelector('.chapter-strip');
+      if(item){const box=item.getBoundingClientRect(),edge=strip.getBoundingClientRect();if(box.left<edge.left||box.right>edge.right)strip.scrollLeft+=box.left-edge.left-12;}
+    }
   }
   const onScroll=()=>{if(!readFrame)readFrame=requestAnimationFrame(updateRead);};
   window.addEventListener('scroll',onScroll,{passive:true,signal});window.addEventListener('resize',onScroll,{signal});
